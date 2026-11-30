@@ -10,6 +10,12 @@
 # Rossm). Each needs a "## <Name> title" and a "## <Name> description". The matching
 # video file is set in src/lib/ugc.ts; a slot with no file shows "Video coming soon".
 #
+# PARKED SECTIONS: "BSc" and "CFA" below are switched off in src/lib/ugc.ts
+# (`enabled: false`) and do not appear on the page. A heading nothing reads is harmless, so
+# their wording stays here and switching one back on is a one-word change in that file.
+# Note that a comment written between sections down in the body would be rendered into the
+# page; only these frontmatter lines are safe to write notes in.
+#
 # Employers are described, never named, by Yoan's decision. The descriptions should match
 # what his LinkedIn says, since the link below is what lets anyone check.
 #
@@ -43,7 +49,7 @@ yoan.ugc@gmail.com
 
 ## Background heading
 
-Why finance & tech brands trust me
+Credibility included in the price
 
 ## Job 1 title
 
@@ -61,27 +67,35 @@ Credit Risk Analyst
 
 2023–2024 · World's largest commodity dealer
 
-## Education 1 title
+## MBA title
 
-MBA, Université de Bordeaux + MSc International Financial Management, Sofia University
+MBA
 
-## Education 1 meta
+## MBA meta
 
-2026
+2026 · Université de Bordeaux
 
-## Education 2 title
+## MSc title
+
+MSc International Financial Management
+
+## MSc meta
+
+2026 · Sofia University
+
+## BSc title
 
 BSc Economics & Finance
 
-## Education 2 meta
+## BSc meta
 
 Summa cum laude, 3.9 GPA
 
-## Credential title
+## CFA title
 
 CFA Level 1
 
-## Credential meta
+## CFA meta
 
 Passed
 
@@ -159,7 +173,7 @@ Turnaround
 
 ## Turnaround text
 
-About 5 working days
+5 working days; a shorter turnaround available as an extra
 
 ## Usage label
 

@@ -31,7 +31,7 @@ That file is inert under `astro dev`, so those two can only be tested on the dep
 | What | Where |
 |---|---|
 | Every word on the page | [`src/content/pages/ugc.md`](../src/content/pages/ugc.md) |
-| Email, LinkedIn, the five video slots | [`src/lib/ugc.ts`](../src/lib/ugc.ts) |
+| Email, LinkedIn, the credential cards, the five video slots | [`src/lib/ugc.ts`](../src/lib/ugc.ts) |
 | The page | `src/pages/ugc.astro` |
 | The shell (no header, no footer) | `src/layouts/UgcLayout.astro` |
 | Video files | `public/ugc/` |
@@ -39,6 +39,23 @@ That file is inert under `astro dev`, so those two can only be tested on the dep
 
 Unlike `/links`, this page follows the site's normal rule: **wording in markdown**, settings
 in the `.ts` file. Changing a line of copy means editing `ugc.md` and nothing else.
+
+## The credential cards
+
+Four boxes, two to a row at every width: the two roles on the top row, the two degrees
+under them. Which four, and in what order, is the `BACKGROUND` list in `src/lib/ugc.ts`;
+their wording is in `ugc.md`, two sections per card (`## MBA title`, `## MBA meta`).
+
+**Four is the number that fits the shape.** A fifth leaves a half-empty row, so switch one
+off rather than letting the grid go ragged. The BSc and the CFA are parked that way —
+`enabled: false` — and their wording is still in `ugc.md`, so bringing one back is one word
+plus switching another off.
+
+Keep a card's title short: in a half-width box on a 375px screen there is about 130px to
+work with. The detail belongs on the meta line under it, which is why the degrees read
+"MBA" / "2026 · Université de Bordeaux" rather than carrying the institution in the title.
+That also matches the job cards, where the title is the role and the meta is year and
+employer.
 
 ## Adding or swapping a sample video
 
@@ -113,6 +130,12 @@ LinkedIn link are what identify them, so they should match what his LinkedIn say
   `width`/`height` attributes are presentational hints, so `height="1280"` arrives as CSS
   `height: 1280px`, and `aspect-ratio` cannot override a specified height. Without that one
   line the frame renders 256×1280 instead of 256×455.
+- **Tighter spacing than the rest of the site, and smaller boxes.** Sections are 3rem apart
+  rather than `--space-section` (4.5rem), and the credential cards override `.panel`'s
+  padding down to about 1rem. This page is skimmed in seconds by someone deciding whether to
+  reply, not read; at the site's normal rhythm the four credentials and the gaps around them
+  pushed the videos most of a screen further down. Padding is the only panel property
+  overridden — the radius and the surface colour stay, so the boxes still look like the site's.
 - **The site's own palette**, not the white-and-blue of the Canva draft. It keeps the page
   looking like part of yoankrastev.com and adds no new tokens. The blue option is written up
   in §13 of the build spec if it is ever wanted.
@@ -121,7 +144,8 @@ LinkedIn link are what identify them, so they should match what his LinkedIn say
 
 | Item | Notes |
 |---|---|
-| The five videos | None added yet; all five slots show the "coming soon" frame. |
+| The five videos | None added yet; all five slots show the "coming soon" frame. Expected within a day or two of 2026-11-30. |
+| Page length | About 5,400px on a phone, and roughly 3,100px of that is the five sample cards at one per row. If it needs to be materially shorter, two-up video thumbnails is the lever: around 1,900px saved, at the cost of each clip being half the size. |
 | The "Tech / app sample" slot | A placeholder. The NordVPN video was not made, so this is whichever product replaces it. |
 | Preview image | `/ugc/` uses the site's default `og-default.png`. A dedicated 1200×630 is a nice follow-up. |
 | Captions | `.vtt` files per video, if Yoan writes them. |

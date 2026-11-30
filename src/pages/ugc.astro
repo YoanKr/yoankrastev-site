@@ -18,20 +18,15 @@ import Photo from '../components/Photo.astro';
 import UgcLayout from '../layouts/UgcLayout.astro';
 import { getPageCopy } from '../lib/pages';
 import { PHOTOS } from '../lib/photos';
-import { SAMPLES, UGC } from '../lib/ugc';
+import { BACKGROUND, SAMPLES, UGC } from '../lib/ugc';
 
 const copy = await getPageCopy('ugc');
 
 const mailto = `mailto:${UGC.email}?subject=${encodeURIComponent(UGC.mailtoSubject)}`;
 
-/* Background cards, in the order the spec fixes: two jobs, two degrees, the credential. */
-const background = [
-	{ title: 'job-1-title', meta: 'job-1-meta' },
-	{ title: 'job-2-title', meta: 'job-2-meta' },
-	{ title: 'education-1-title', meta: 'education-1-meta' },
-	{ title: 'education-2-title', meta: 'education-2-meta' },
-	{ title: 'credential-title', meta: 'credential-meta' },
-];
+/* The credential cards: roles on the top row, degrees under them. Order and which are
+   shown both come from BACKGROUND in src/lib/ugc.ts, not from this file. */
+const background = BACKGROUND.filter((item) => item.enabled !== false);
 
 /* The four "How I work" rows. */
 const howIWork = [
@@ -81,8 +76,8 @@ const samples = await Promise.all(
 				{
 					background.map((item) => (
 						<li class="panel card">
-							<p class="card__title" set:html={copy.inline(item.title)} />
-							<p class="meta" set:html={copy.inline(item.meta)} />
+							<p class="card__title" set:html={copy.inline(`${item.slug}-title`)} />
+							<p class="meta" set:html={copy.inline(`${item.slug}-meta`)} />
 						</li>
 					))
 				}
@@ -145,10 +140,15 @@ const samples = await Promise.all(
 		</section>
 
 		<section class="panel contact">
-			<h2 set:html={copy.inline('contact-heading')} />
-			<a class="button" href={mailto} set:html={copy.inline('button-label')} />
-			<p class="meta contact__email">{UGC.email}</p>
-			<p class="meta contact__disclaimer" set:html={copy.inline('disclaimer')} />
+			<div class="contact__portrait">
+				<Photo photo={PHOTOS.ugcContact} sizes="(min-width: 48em) 14rem, 12rem" />
+			</div>
+			<div class="contact__text">
+				<h2 set:html={copy.inline('contact-heading')} />
+				<a class="button" href={mailto} set:html={copy.inline('button-label')} />
+				<p class="meta contact__email">{UGC.email}</p>
+				<p class="meta contact__disclaimer" set:html={copy.inline('disclaimer')} />
+			</div>
 		</section>
 	</div>
 </UgcLayout>
@@ -228,8 +228,13 @@ const samples = await Promise.all(
 
 	/* Sections ------------------------------------------------------------------ */
 
+	/*
+	  Tighter than --space-section (4.5rem) everywhere else on the site. This page is
+	  skimmed, not read: four sections at the site's spacing added most of a phone screen
+	  of nothing before the videos.
+	*/
 	.section {
-		margin-top: var(--space-section);
+		margin-top: 3rem;
 	}
 	.section h2,
 	.contact h2 {
@@ -252,18 +257,35 @@ const samples = await Promise.all(
 		padding: 0;
 		list-style: none;
 	}
+	/*
+	  Two to a row at every width, including phones: roles on the top row, degrees under
+	  them. Reading four of these as a block is the point, and stacked they pushed the
+	  videos a screen further down.
+	*/
 	.cards {
 		display: grid;
-		gap: 0.75rem;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+	}
+	/*
+	  Smaller than a normal panel. --space-panel (1.5rem) would leave about 113px of
+	  usable width in a half-width box on a 375px screen, which is not enough for a job
+	  title. Padding is the only panel property overridden; the radius and surface stay.
+	*/
+	.card {
+		padding: 0.875rem 0.875rem 1rem;
 	}
 	.card__title {
 		margin: 0 0 0.25rem;
-		font-size: var(--text-h3);
+		/* Body size, not --text-h3: these are labels to scan, not headings to read. */
+		font-size: var(--text-body);
 		font-weight: 600;
-		line-height: 1.3;
+		line-height: 1.25;
+		text-wrap: balance;
 	}
 	.card .meta {
 		margin: 0;
+		line-height: 1.4;
 	}
 
 	/* Sample videos ------------------------------------------------------------- */
@@ -331,8 +353,23 @@ const samples = await Promise.all(
 	/* Contact ------------------------------------------------------------------- */
 
 	.contact {
-		margin-top: var(--space-section);
+		margin-top: 3rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.25rem;
 		text-align: center;
+	}
+	.contact__portrait {
+		width: 12rem;
+		max-width: 100%;
+		flex: none;
+	}
+	.contact__text {
+		min-width: 0;
+	}
+	.contact .button {
+		margin-top: 1.25rem;
 	}
 	.contact__email {
 		margin: 0.625rem 0 0;
@@ -360,7 +397,23 @@ const samples = await Promise.all(
 			margin-inline: 0;
 		}
 		.cards {
-			gap: 1rem;
+			gap: 0.75rem;
+		}
+		.card {
+			padding: 1.25rem;
+		}
+		/* Photo left, text right, and the text stops being centred with it. */
+		.contact {
+			flex-direction: row;
+			align-items: center;
+			gap: 2.5rem;
+			text-align: left;
+		}
+		.contact__portrait {
+			width: 14rem;
+		}
+		.contact__disclaimer {
+			margin-inline: 0;
 		}
 		.samples {
 			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));

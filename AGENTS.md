@@ -269,8 +269,16 @@ site. Full notes in [docs/ugc-page.md](docs/ugc-page.md); the short version:
   `astro.config.mjs`, and no link from the nav, footer, `consts.ts`, `/links`, RSS or any page.
   Never add a `robots.txt` Disallow — see the pitfall below.
 - **Wording is in `src/content/pages/ugc.md`**, the normal rule, not the `/links` carve-out.
-  `src/lib/ugc.ts` holds only settings: the dedicated UGC email, LinkedIn and the five video
-  slots. A slot with no video file shows a "coming soon" frame.
+  `src/lib/ugc.ts` holds only settings: the dedicated UGC email, LinkedIn, the credential
+  cards and the five video slots. A slot with no video file shows a "coming soon" frame, and
+  `enabled: false` parks a card or a sample without deleting its wording.
+- **The credential cards are four, two to a row**, roles above degrees. A fifth leaves a
+  half-empty row, so switch one off instead. Titles have to survive a ~130px-wide box on a
+  phone, so the detail goes on the meta line under them.
+- **It is spaced tighter than the rest of the site on purpose**: 3rem between sections rather
+  than `--space-section`, and the credential cards override `.panel`'s padding (only the
+  padding — the radius and surface stay). The page is skimmed by someone deciding whether to
+  reply, and the site's normal rhythm pushed the videos a screen further down.
 - **`UgcLayout.astro` is `BaseLayout` without the header and footer.** A nav would invite a
   brand into the essay site; the page closes with its own contact block instead. It loads
   `tokens.css` and `global.css` as usual, so `.panel`, `.wrap` and `.meta` behave normally and

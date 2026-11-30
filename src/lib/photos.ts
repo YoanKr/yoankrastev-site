@@ -22,10 +22,12 @@ export const PHOTOS = {
 	home: { src: home, alt: 'Yoan Krastev in a navy blazer and light blue shirt' },
 	/** The unlisted /ugc/ portfolio page. Deliberately the same portrait as the homepage. */
 	ugc: { src: home, alt: 'Yoan Krastev in a navy blazer and light blue shirt' },
+	/** The /ugc/ closing contact block. The same file as the third /about row, not a copy. */
+	ugcContact: { src: aboutThree, alt: 'Yoan Krastev on Westminster Bridge in London, with Big Ben and the Thames behind him' },
 	/** /about page, top to bottom. Rows alternate: photo left, right, left. */
 	about: [
 		{ src: aboutOne, alt: 'Yoan Krastev in a navy blazer and light blue shirt' },
 		{ src: aboutTwo, alt: 'Yoan Krastev speaking at a lectern in cap and gown at a graduation ceremony' },
 		{ src: aboutThree, alt: 'Yoan Krastev on Westminster Bridge in London, with Big Ben and the Thames behind him' },
 	],
-} satisfies { home: Photo; ugc: Photo; about: Photo[] };
+} satisfies { home: Photo; ugc: Photo; ugcContact: Photo; about: Photo[] };

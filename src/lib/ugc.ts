@@ -15,6 +15,26 @@ export const UGC = {
 	linkedin: 'https://www.linkedin.com/in/yoankrastev1111/',
 };
 
+/*
+  THE CREDENTIAL CARDS, laid out two to a row: the two roles on the top row, the two
+  degrees under them. Four is the number that fits that shape — adding a fifth leaves a
+  half-empty row, so switch one off rather than letting the grid go ragged.
+
+  `slug` names the wording in src/content/pages/ugc.md: 'job-1' reads "## Job 1 title"
+  and "## Job 1 meta". Keep a title short enough to read in a narrow box; the detail
+  belongs on the meta line under it ('MSc ...' / '2026 · Sofia University').
+*/
+export const BACKGROUND: { slug: string; enabled?: boolean }[] = [
+	{ slug: 'job-1' },
+	{ slug: 'job-2' },
+	{ slug: 'mba' },
+	{ slug: 'msc' },
+	// Off, to keep the page skimmable. Their wording is still in ugc.md, so switching one
+	// on is this one word — but swap another off, or the bottom row will be uneven.
+	{ slug: 'bsc', enabled: false },
+	{ slug: 'cfa', enabled: false },
+];
+
 /** One sample video slot. A slot with no `video` shows the "coming soon" frame. */
 export type Sample = {
 	/**
