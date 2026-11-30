@@ -242,6 +242,43 @@ Drafts render in `astro dev` with a visible label so they can be previewed, and 
 pages, the RSS feed and the sitemap in production. This works because every page and feed lists
 articles through `getPublishedEssays()`. Never call `getCollection('essays')` directly.
 
+## The unlisted UGC portfolio page
+
+**`/ugc/` exists on the domain but is not part of the site.** Decided 2026-11-30.
+
+Yoan is starting to sell UGC videos to brands. They open a link on a phone, from a DM or an
+email, and decide in seconds. That page has a different audience and a different job from the
+essays, and neither should meet the other: an essay reader should not stumble into a sales page,
+and a brand should not be dropped into a nav full of personal writing.
+
+So the page is **unlisted** rather than merely unlinked. Three things keep it that way, and
+breaking any one of them undoes the other two:
+
+1. `UgcLayout.astro` forces `noindex`, rather than leaving it to a prop the page could forget.
+2. `astro.config.mjs` filters `/ugc` out of the sitemap.
+3. Nothing links to it — not the nav, the footer, `consts.ts`, `/links`, the RSS feed or any page.
+
+*Alternative rejected:* `Disallow: /ugc/` in `robots.txt`. It looks like the obvious move and is
+the wrong one twice over. It publishes the path to anyone who reads that file, which is public,
+and it stops crawlers fetching the page at all — so they never see the `noindex`, and a URL that
+leaks elsewhere can still be listed. Not crawling and not indexing are different things.
+
+Three smaller decisions came with it:
+
+- **Wording in `src/content/pages/ugc.md`**, following the main rule rather than the `/links`
+  carve-out. The copy here is paragraphs and headings that Yoan will revise as he learns what
+  brands respond to, not labels welded to URLs, so markdown is the right home. Only the email,
+  the LinkedIn URL and the five video slots are in `src/lib/ugc.ts`.
+- **Native `<video>`, not a TikTok, YouTube or Instagram embed.** An embed would be a
+  third-party script and a tracker on a page whose whole site forbids both, and in-app browsers
+  handle embeds badly. Same-origin MP4s with `controls` need no JavaScript at all, so `/ugc/`
+  does not break the zero-JS rule. The files live in `public/ugc/`, which is the second
+  exception to "fonts and images are the only binary assets"; the cost is that every version
+  stays in git history, and the escape hatch is Cloudflare R2.
+- **The site's palette, not the white-and-blue of the original Canva brief.** A second accent
+  would mean new tokens and a page that looks like a different company's. The build spec keeps
+  the blue option written down if it is ever wanted.
+
 ## Third-party scripts
 
 **No analytics snippets, tracking pixels, embeds or font CDNs in the repo.** Decided 2026-09-19.

@@ -1,0 +1,381 @@
+---
+/*
+  /ugc/ — the unlisted portfolio page for brands and UGC marketplaces.
+
+  Not linked from anywhere on the site, not in the sitemap, noindex in the head. It is a
+  link Yoan sends; essay readers are not meant to find it. See docs/ugc-page.md.
+
+  Every word comes from src/content/pages/ugc.md, every setting from src/lib/ugc.ts.
+  Nothing here is hard-coded copy.
+
+  The videos are plain <video controls> elements pointing at files in public/ugc/. That is
+  not a third-party embed: same origin, no script, no tracker. `preload="none"` is the
+  important attribute — five videos must not start downloading on someone's mobile data
+  before they have tapped anything.
+*/
+import { getImage } from 'astro:assets';
+import Photo from '../components/Photo.astro';
+import UgcLayout from '../layouts/UgcLayout.astro';
+import { getPageCopy } from '../lib/pages';
+import { PHOTOS } from '../lib/photos';
+import { SAMPLES, UGC } from '../lib/ugc';
+
+const copy = await getPageCopy('ugc');
+
+const mailto = `mailto:${UGC.email}?subject=${encodeURIComponent(UGC.mailtoSubject)}`;
+
+/* Background cards, in the order the spec fixes: two jobs, two degrees, the credential. */
+const background = [
+	{ title: 'job-1-title', meta: 'job-1-meta' },
+	{ title: 'job-2-title', meta: 'job-2-meta' },
+	{ title: 'education-1-title', meta: 'education-1-meta' },
+	{ title: 'education-2-title', meta: 'education-2-meta' },
+	{ title: 'credential-title', meta: 'credential-meta' },
+];
+
+/* The four "How I work" rows. */
+const howIWork = [
+	{ label: 'format-label', text: 'format-text' },
+	{ label: 'turnaround-label', text: 'turnaround-text' },
+	{ label: 'usage-label', text: 'usage-text' },
+	{ label: 'also-open-to-label', text: 'also-open-to-text' },
+];
+
+/*
+  A sample's wording is looked up by its slug, so 'revolut' needs "## Revolut title" and
+  "## Revolut description" in ugc.md. getPageCopy throws a named error if one is missing,
+  which is what stops a renamed slot from silently rendering an empty card.
+
+  The poster has to be a URL string, so it goes through getImage() rather than <Image>.
+*/
+const samples = await Promise.all(
+	SAMPLES.filter((sample) => sample.enabled !== false).map(async (sample) => ({
+		slug: sample.slug,
+		video: sample.video,
+		title: copy.inline(`${sample.slug}-title`),
+		titleText: copy.text(`${sample.slug}-title`),
+		description: copy.inline(`${sample.slug}-description`),
+		posterUrl: sample.poster ? (await getImage({ src: sample.poster, width: 720 })).src : undefined,
+	})),
+);
+---
+
+<UgcLayout title={copy.text('heading')} description={copy.description}>
+	<div class="ugc">
+		<header class="hero">
+			<div class="hero__portrait">
+				<Photo photo={PHOTOS.ugc} sizes="(min-width: 48em) 16rem, 14rem" />
+			</div>
+			<div class="hero__text">
+				<h1 set:html={copy.inline('name')} />
+				<p class="meta hero__role" set:html={copy.inline('role-line')} />
+				<p class="hero__tagline" set:html={copy.inline('tagline')} />
+				<a class="button" href={mailto} set:html={copy.inline('button-label')} />
+				<p class="meta hero__email">{UGC.email}</p>
+			</div>
+		</header>
+
+		<section class="section">
+			<h2 set:html={copy.inline('background-heading')} />
+			<ul class="cards">
+				{
+					background.map((item) => (
+						<li class="panel card">
+							<p class="card__title" set:html={copy.inline(item.title)} />
+							<p class="meta" set:html={copy.inline(item.meta)} />
+						</li>
+					))
+				}
+			</ul>
+			<p class="section__link">
+				<a href={UGC.linkedin} set:html={copy.inline('linkedin-link')} />
+			</p>
+		</section>
+
+		<section class="section">
+			<h2 set:html={copy.inline('samples-heading')} />
+			<p class="meta section__note" set:html={copy.inline('samples-note')} />
+			<ul class="samples">
+				{
+					samples.map((sample) => (
+						<li class="panel sample">
+							{sample.video ? (
+								/*
+								  No autoplay, no loop, no muted: the reader decides. preload="none"
+								  keeps every file off the wire until the tap.
+								*/
+								<video
+									class="sample__video"
+									controls
+									playsinline
+									preload="none"
+									poster={sample.posterUrl}
+									width="720"
+									height="1280"
+									aria-label={sample.titleText}
+								>
+									<source src={sample.video} type="video/mp4" />
+								</video>
+							) : (
+								/* Same frame, empty, so a half-finished page still looks deliberate. */
+								<div class="sample__video sample__video--empty">
+									<span class="meta" set:html={copy.inline('coming-soon-label')} />
+								</div>
+							)}
+							<p class="sample__title" set:html={sample.title} />
+							<p class="meta" set:html={sample.description} />
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="section">
+			<h2 set:html={copy.inline('how-i-work-heading')} />
+			<dl class="rows">
+				{
+					howIWork.map((row) => (
+						<div class="row">
+							<dt class="meta" set:html={copy.inline(row.label)} />
+							<dd class="row__text" set:html={copy.inline(row.text)} />
+						</div>
+					))
+				}
+			</dl>
+		</section>
+
+		<section class="panel contact">
+			<h2 set:html={copy.inline('contact-heading')} />
+			<a class="button" href={mailto} set:html={copy.inline('button-label')} />
+			<p class="meta contact__email">{UGC.email}</p>
+			<p class="meta contact__disclaimer" set:html={copy.inline('disclaimer')} />
+		</section>
+	</div>
+</UgcLayout>
+
+<style>
+	/*
+	  Narrower than the full page frame: this is a page someone reads top to bottom on a
+	  phone, and at 1440px a 70rem column of short lines would look like a spreadsheet.
+	  Wide enough for three sample cards in a row.
+	*/
+	.ugc {
+		max-width: 54rem;
+		margin-inline: auto;
+		padding-block: 2.5rem 4rem;
+	}
+
+	/* Hero ---------------------------------------------------------------------- */
+
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+		text-align: center;
+	}
+	.hero__portrait {
+		/* Deliberately small. A full-bleed portrait pushes the pitch off the first screen. */
+		width: 14rem;
+		max-width: 100%;
+		flex: none;
+	}
+	.hero h1 {
+		margin: 0;
+		font-size: var(--text-h1);
+		line-height: var(--leading-tight);
+	}
+	.hero__role {
+		margin: 0.375rem 0 0;
+	}
+	.hero__tagline {
+		margin: 1rem 0 0;
+		max-width: 28rem;
+		font-size: var(--text-lede);
+		line-height: 1.4;
+		text-wrap: balance;
+	}
+	.hero__email {
+		margin: 0.625rem 0 0;
+	}
+
+	/*
+	  The site's button, matched to NewsletterSignup.astro rather than reinvented: filled
+	  in the text colour, accent on hover, 2px corners, Inter at 1rem (smaller and iOS
+	  zooms the page when it takes focus).
+	*/
+	.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 3rem;
+		margin-top: 1.5rem;
+		padding: 0.75rem 1.75rem;
+		border: 0;
+		border-radius: 2px;
+		background: var(--color-text);
+		color: var(--color-bg);
+		font-family: var(--font-sans);
+		font-size: var(--text-button);
+		font-weight: 600;
+		line-height: 1.2;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.button:hover {
+		background: var(--color-accent);
+	}
+
+	/* Sections ------------------------------------------------------------------ */
+
+	.section {
+		margin-top: var(--space-section);
+	}
+	.section h2,
+	.contact h2 {
+		margin: 0;
+		font-size: var(--text-h2);
+		line-height: var(--leading-tight);
+	}
+	.section__note {
+		margin: 0.375rem 0 0;
+	}
+	.section__link {
+		margin: 1.25rem 0 0;
+	}
+
+	/* Background cards ---------------------------------------------------------- */
+
+	.cards,
+	.samples {
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.cards {
+		display: grid;
+		gap: 0.75rem;
+	}
+	.card__title {
+		margin: 0 0 0.25rem;
+		font-size: var(--text-h3);
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.card .meta {
+		margin: 0;
+	}
+
+	/* Sample videos ------------------------------------------------------------- */
+
+	.samples {
+		display: grid;
+		gap: 1rem;
+		justify-content: center;
+	}
+	.sample {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+	.sample__video {
+		display: block;
+		width: 100%;
+		/*
+		  height: auto is load-bearing. A <video>'s width and height attributes are
+		  presentational hints, so height="1280" lands as `height: 1280px` in CSS, and
+		  aspect-ratio cannot override a specified height: the frame rendered 256x1280
+		  instead of 256x455 until this line existed. The attributes stay because they
+		  tell the browser the intrinsic size before the file loads.
+		*/
+		height: auto;
+		/* One clip should not fill a whole phone screen on its own. */
+		max-width: 16rem;
+		aspect-ratio: 9 / 16;
+		border-radius: var(--radius-photo);
+		background: var(--color-placeholder);
+		object-fit: cover;
+	}
+	.sample__video--empty {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.sample__title {
+		margin: 0.875rem 0 0.25rem;
+		font-size: var(--text-h3);
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.sample .meta {
+		margin: 0;
+	}
+
+	/* How I work ---------------------------------------------------------------- */
+
+	.rows {
+		margin: 1.5rem 0 0;
+	}
+	.row + .row {
+		margin-top: 1.25rem;
+	}
+	.row dt {
+		margin: 0;
+	}
+	.row__text {
+		margin: 0.125rem 0 0;
+		line-height: 1.45;
+	}
+
+	/* Contact ------------------------------------------------------------------- */
+
+	.contact {
+		margin-top: var(--space-section);
+		text-align: center;
+	}
+	.contact__email {
+		margin: 0.625rem 0 0;
+	}
+	.contact__disclaimer {
+		margin: 1.25rem auto 0;
+		max-width: 26rem;
+	}
+
+	/*
+	  Tablet and up. These come after the base rules on purpose: a plain class selector
+	  and one inside a media query carry the same weight, so the later rule is what wins.
+	*/
+	@media (min-width: 48em) {
+		.hero {
+			flex-direction: row;
+			align-items: center;
+			gap: 2.5rem;
+			text-align: left;
+		}
+		.hero__portrait {
+			width: 16rem;
+		}
+		.hero__tagline {
+			margin-inline: 0;
+		}
+		.cards {
+			gap: 1rem;
+		}
+		.samples {
+			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		}
+		.row {
+			display: grid;
+			grid-template-columns: 10rem 1fr;
+			gap: 1rem;
+			align-items: baseline;
+		}
+		.row dt {
+			text-align: right;
+		}
+		.row__text {
+			margin-top: 0;
+		}
+	}
+</style>

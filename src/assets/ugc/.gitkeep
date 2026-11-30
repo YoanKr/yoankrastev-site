@@ -1,0 +1,3 @@
+Poster frames for the sample videos go here, as JPGs named like revolut-poster.jpg.
+Unlike the videos, these are optimised by Astro, so import them in src/lib/ugc.ts rather
+than linking to them by path. See docs/ugc-page.md.

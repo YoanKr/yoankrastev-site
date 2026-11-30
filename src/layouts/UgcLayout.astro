@@ -1,0 +1,39 @@
+---
+/**
+ * Shell for the unlisted /ugc/ portfolio page.
+ *
+ * It is BaseLayout without the Header and the Footer. That is the whole difference, and it
+ * is the point: a brand opening this link from a DM should see a portfolio, not a door into
+ * the essay site. The page closes with its own contact block instead of a footer.
+ *
+ * `noindex` is forced here rather than left to the page, so the page cannot be indexed by
+ * forgetting a prop. Keeping /ugc/ out of the sitemap (see astro.config.mjs) is the other
+ * half of that pair; a robots.txt Disallow is NOT, and would make things worse by publishing
+ * the path and stopping crawlers from ever reading the noindex tag.
+ *
+ * It loads tokens.css and global.css like BaseLayout, so .panel, .wrap, .meta and the type
+ * scale behave exactly as they do everywhere else. Dark mode works through BaseHead's theme
+ * script: there is no switch on this page, so it follows the reader's system setting.
+ */
+import '../styles/tokens.css';
+import '../styles/global.css';
+import type { ComponentProps } from 'astro/types';
+import BaseHead from '../components/BaseHead.astro';
+
+type Props = ComponentProps<typeof BaseHead>;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead {...Astro.props} noindex />
+	</head>
+	<body>
+		<a class="skip-link" href="#content">Skip to content</a>
+		<main id="content">
+			<div class="wrap">
+				<slot />
+			</div>
+		</main>
+	</body>
+</html>

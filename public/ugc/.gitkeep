@@ -1,0 +1,4 @@
+Sample videos go here, as MP4 files named like revolut-v1.mp4.
+They are served straight from this folder at /ugc/<name>.mp4, with no processing and no
+content hash, so always add a version number to the name and bump it after a re-edit.
+Size and encoding settings are in docs/ugc-page.md. Keep each file under 8 MB.

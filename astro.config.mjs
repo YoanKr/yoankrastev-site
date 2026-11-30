@@ -13,7 +13,10 @@ export default defineConfig({
 	// `export const prerender = false`. Keep it that way: pages should stay static.
 	output: 'static',
 	adapter: cloudflare(),
-	integrations: [sitemap()],
+	// /ugc/ is an unlisted page sent to brands directly, so it stays out of the sitemap.
+	// That plus the noindex tag in UgcLayout is the correct pair; a robots.txt Disallow is
+	// not, because it publishes the path and stops crawlers ever reading the noindex.
+	integrations: [sitemap({ filter: (page) => !page.includes('/ugc') })],
 	// Fonts are self-hosted from src/assets/fonts. Nothing is fetched from a font CDN.
 	// The font stacks that use these live in src/styles/tokens.css.
 	fonts: [

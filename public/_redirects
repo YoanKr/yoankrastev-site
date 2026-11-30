@@ -20,6 +20,17 @@
 /tt   /links/?utm_source=tiktok&utm_medium=bio      302
 /yt   /links/?utm_source=youtube&utm_medium=bio     302
 
+# --- UGC portfolio ----------------------------------------------------------------
+#
+# /ugc/ is the canonical address. These two are the spellings Yoan used before it was
+# built, so anything already sent out still lands. 302, not 301: the destination may
+# still move, and a 301 would sit in readers' browser caches for a long time.
+#
+# The page itself is unlisted: not in the nav, the footer, the sitemap or /links.
+
+/ugc_portfolio   /ugc/   302
+/ugc-portfolio   /ugc/   302
+
 # --- Old /articles/ URLs, kept working --------------------------------------------
 #
 # The section was renamed Articles -> Essays on 2026-11-23 and the URLs moved with it.
