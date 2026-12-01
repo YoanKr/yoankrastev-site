@@ -10,9 +10,9 @@
 # Rossm). Each needs a "## <Name> title" and a "## <Name> description". The matching
 # video file is set in src/lib/ugc.ts; a slot with no file shows "Video coming soon".
 #
-# PARKED SECTIONS: "BSc" and "CFA" below are switched off in src/lib/ugc.ts
-# (`enabled: false`) and do not appear on the page. A heading nothing reads is harmless, so
-# their wording stays here and switching one back on is a one-word change in that file.
+# The six credential cards sit two to a row: the roles, then the degrees, then the BSc and
+# the CFA. Which of them show, and in what order, is the BACKGROUND list in src/lib/ugc.ts,
+# where `enabled: false` parks one without deleting its wording here.
 # Note that a comment written between sections down in the body would be rendered into the
 # page; only these frontmatter lines are safe to write notes in.
 #
@@ -89,15 +89,15 @@ BSc Economics & Finance
 
 ## BSc meta
 
-Summa cum laude, 3.9 GPA
+Summa cum laude
 
 ## CFA title
 
-CFA Level 1
+CFA Level 1 Passed
 
 ## CFA meta
 
-Passed
+Score of 1820/1900
 
 ## LinkedIn link
 

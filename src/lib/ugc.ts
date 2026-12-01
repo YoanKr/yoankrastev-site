@@ -16,9 +16,12 @@ export const UGC = {
 };
 
 /*
-  THE CREDENTIAL CARDS, laid out two to a row: the two roles on the top row, the two
-  degrees under them. Four is the number that fits that shape — adding a fifth leaves a
-  half-empty row, so switch one off rather than letting the grid go ragged.
+  THE CREDENTIAL CARDS, laid out two to a row: the two roles, then the two graduate
+  degrees, then the BSc and the CFA. Six fills three rows exactly.
+
+  KEEP THE NUMBER EVEN. An odd one leaves a half-width box alone on the last row, which
+  reads as a mistake — so add or remove these in pairs, or park one with `enabled: false`,
+  which keeps its wording in ugc.md without showing it.
 
   `slug` names the wording in src/content/pages/ugc.md: 'job-1' reads "## Job 1 title"
   and "## Job 1 meta". Keep a title short enough to read in a narrow box; the detail
@@ -29,10 +32,8 @@ export const BACKGROUND: { slug: string; enabled?: boolean }[] = [
 	{ slug: 'job-2' },
 	{ slug: 'mba' },
 	{ slug: 'msc' },
-	// Off, to keep the page skimmable. Their wording is still in ugc.md, so switching one
-	// on is this one word — but swap another off, or the bottom row will be uneven.
-	{ slug: 'bsc', enabled: false },
-	{ slug: 'cfa', enabled: false },
+	{ slug: 'bsc' },
+	{ slug: 'cfa' },
 ];
 
 /** One sample video slot. A slot with no `video` shows the "coming soon" frame. */

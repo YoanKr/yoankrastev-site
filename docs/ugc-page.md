@@ -42,20 +42,24 @@ in the `.ts` file. Changing a line of copy means editing `ugc.md` and nothing el
 
 ## The credential cards
 
-Four boxes, two to a row at every width: the two roles on the top row, the two degrees
-under them. Which four, and in what order, is the `BACKGROUND` list in `src/lib/ugc.ts`;
-their wording is in `ugc.md`, two sections per card (`## MBA title`, `## MBA meta`).
+Six boxes, two to a row at every width and three rows deep: the two roles, the two graduate
+degrees, then the BSc and the CFA. Which cards, and in what order, is the `BACKGROUND` list
+in `src/lib/ugc.ts`; their wording is in `ugc.md`, two sections per card (`## MBA title`,
+`## MBA meta`).
 
-**Four is the number that fits the shape.** A fifth leaves a half-empty row, so switch one
-off rather than letting the grid go ragged. The BSc and the CFA are parked that way —
-`enabled: false` — and their wording is still in `ugc.md`, so bringing one back is one word
-plus switching another off.
+**Keep the number even.** An odd one leaves a half-width box sitting alone on the last row,
+which reads as a mistake rather than a choice — so add and remove cards in pairs, or park one
+with `enabled: false`, which keeps its wording in `ugc.md` without showing it.
 
 Keep a card's title short: in a half-width box on a 375px screen there is about 130px to
 work with. The detail belongs on the meta line under it, which is why the degrees read
 "MBA" / "2026 · Université de Bordeaux" rather than carrying the institution in the title.
 That also matches the job cards, where the title is the role and the meta is year and
 employer.
+
+The titles deliberately do not use `text-wrap: balance`. At this width it evens the lines by
+pulling a word down, which turned "CFA Level 1 Passed" into "CFA Level / 1 Passed". It made
+no difference to any of the other five, so it is not worth the one it breaks.
 
 ## Adding or swapping a sample video
 

@@ -281,7 +281,12 @@ const samples = await Promise.all(
 		font-size: var(--text-body);
 		font-weight: 600;
 		line-height: 1.25;
-		text-wrap: balance;
+		/*
+		  No text-wrap: balance here. In a box this narrow it evens the lines by pulling a
+		  word down, which turned "CFA Level 1 Passed" into "CFA Level / 1 Passed" and
+		  orphaned the 1. It changed nothing on the other five titles, so it is not worth
+		  the one it breaks.
+		*/
 	}
 	.card .meta {
 		margin: 0;

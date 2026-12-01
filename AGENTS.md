@@ -272,9 +272,11 @@ site. Full notes in [docs/ugc-page.md](docs/ugc-page.md); the short version:
   `src/lib/ugc.ts` holds only settings: the dedicated UGC email, LinkedIn, the credential
   cards and the five video slots. A slot with no video file shows a "coming soon" frame, and
   `enabled: false` parks a card or a sample without deleting its wording.
-- **The credential cards are four, two to a row**, roles above degrees. A fifth leaves a
-  half-empty row, so switch one off instead. Titles have to survive a ~130px-wide box on a
-  phone, so the detail goes on the meta line under them.
+- **The credential cards are six, two to a row**: the roles, the graduate degrees, then the
+  BSc and the CFA. **Keep the number even** — an odd one leaves a half-width box alone on the
+  last row — so add and remove them in pairs or park one with `enabled: false`. Titles have to
+  survive a ~130px-wide box on a phone, so the detail goes on the meta line under them, and
+  they deliberately do not use `text-wrap: balance`: in a box that narrow it orphans a word.
 - **It is spaced tighter than the rest of the site on purpose**: 3rem between sections rather
   than `--space-section`, and the credential cards override `.panel`'s padding (only the
   padding — the radius and surface stay). The page is skimmed by someone deciding whether to
