@@ -1,7 +1,7 @@
 import type { ImageMetadata } from 'astro';
-// The London photo, the third one on /about. Imported from where it already lives rather
-// than copied into src/assets/links/, so there is one file to replace, not two.
-import profilePhoto from '../assets/about/About-3.jpeg';
+// A square crop of the London photo (the third one on /about), framed on the head and
+// shoulders because the circle is only 112px across and the original is a wide shot.
+import profilePhoto from '../assets/links/profile.jpg';
 
 // EVERYTHING ON THE /links PAGE. Edit this file; never edit links.astro.
 //
@@ -44,6 +44,18 @@ export type MainButton = {
 	isEmail?: boolean;
 };
 
+/** One line of the bio under the name. */
+export type BioLine = {
+	/**
+	 * Decorative emoji in front of the line. Screen readers skip it, exactly as on the
+	 * buttons, so the words have to carry the meaning on their own.
+	 */
+	emoji?: string;
+	text: string;
+	/** Decorative emoji after the line, for the arrow that points at the buttons. */
+	emojiAfter?: string;
+};
+
 /** The small icons under the buttons. `icon` picks the drawing in links.astro. */
 export type SocialIcon = {
 	/** Read out by screen readers, and the tooltip on hover. */
@@ -66,24 +78,24 @@ export const LINKS = {
 	profile: {
 		name: 'Yoan Krastev',
 		/*
-		  PLACEHOLDER. Three short lines, and they should match the Instagram, TikTok and
-		  YouTube bios word for word, so someone who taps through recognises the same person.
-		  Replace all three when the real bio is written.
+		  Three short lines. They should match the Instagram, TikTok and YouTube bios word
+		  for word, so someone who taps through recognises the same person. Leave `emoji` out
+		  for a line that does not need one.
 		*/
 		bio: [
-			'Ex-risk consultant turned risk taker',
-			'Left finance for content full-time',
-			'See my essays and newsletter below',
-		],
+			{ emoji: '💼', text: 'Ex-risk consultant turned risk taker' },
+			{ emoji: '🎥', text: 'Left finance for content full-time' },
+			{ emoji: '✍️', text: 'Essays and newsletter below', emojiAfter: '⬇️' },
+		] satisfies BioLine[],
 		/*
 		  The circle at the top of the page, 112px across. Astro crops whatever it is given
 		  to a square from the centre and serves WebP at the right size for the screen.
 
-		  To change it: put the file in src/assets/links/ (or reuse one already in
-		  src/assets/about/, as this does), import it at the top of this file, and set it
-		  here. A square original of 800px or more is ideal; a portrait works, but the crop
-		  takes the middle, so a photo where the face sits high in the frame loses it. The
-		  `object-position` in links.astro is what nudges that crop if a photo needs it.
+		  To change it: put the file in src/assets/links/, import it at the top of this file,
+		  and set it here. Give it a square one, framed on the head and shoulders. Astro's
+		  crop takes the middle of whatever it is handed, so a wide shot survives but leaves
+		  the face tiny, and a photo with the head high in the frame loses the top of it.
+		  360px is the smallest that still looks sharp on a 3x screen.
 
 		  Set this to `undefined` and the circle falls back to the initials, which is a
 		  deliberate placeholder rather than a broken image.

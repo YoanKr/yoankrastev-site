@@ -48,7 +48,7 @@ const jsonLd = {
 	'@type': 'Person',
 	name: profile.name,
 	url: 'https://yoankrastev.com/',
-	description: profile.bio.join(' '),
+	description: profile.bio.map((line) => line.text).join(' '),
 	sameAs: [
 		...visibleSocials.map((s) => s.href),
 		...visibleButtons.map((b) => b.href).filter((h) => isExternal(h) && !h.includes('beehiiv')),
@@ -144,12 +144,19 @@ const initials = profile.name
 			<header class="profile">
 				{
 					profile.photo ? (
+						/*
+						  112 is the circle's CSS size below, so the three densities come out
+						  at 112, 224 and 336 — exactly what a 1x, 2x and 3x screen needs and
+						  nothing more. Asking for more than the source file has does not make
+						  it sharper: it just clamps, and the build ends up with two identical
+						  copies. Change this number with the one in the .avatar rule.
+						*/
 						<Image
 							class="avatar"
 							src={profile.photo}
 							alt={profile.photoAlt}
-							width={360}
-							height={360}
+							width={112}
+							height={112}
 							densities={[1, 2, 3]}
 						/>
 					) : (
@@ -159,7 +166,23 @@ const initials = profile.name
 				}
 				<h1>{profile.name}</h1>
 				<p class="bio">
-					{profile.bio.map((line) => <span>{line}</span>)}
+					{
+						profile.bio.map((line) => (
+							<span class="bio__line">
+								{line.emoji && (
+									<span class="bio__emoji" aria-hidden="true">
+										{line.emoji}
+									</span>
+								)}
+								{line.text}
+								{line.emojiAfter && (
+									<span class="bio__emoji bio__emoji--after" aria-hidden="true">
+										{line.emojiAfter}
+									</span>
+								)}
+							</span>
+						))
+					}
 				</p>
 			</header>
 
@@ -486,9 +509,24 @@ const initials = profile.name
 		font-size: var(--text-nav);
 		line-height: 1.5;
 	}
-	/* Each line of the bio on its own row, matching the social profiles. */
-	.bio span {
+	/*
+	  Each line of the bio on its own row, matching the social profiles. Note the child
+	  combinator: a plain `.bio span` would catch the emoji spans inside each line and put
+	  every one of them on a row of its own.
+	*/
+	.bio > .bio__line {
 		display: block;
+	}
+	/*
+	  Spaced with a margin rather than a literal space in the string, because Astro's
+	  compiler drops whitespace between an element and the text next to it.
+	*/
+	.bio__emoji {
+		margin-right: 0.3em;
+	}
+	.bio__emoji--after {
+		margin-right: 0;
+		margin-left: 0.3em;
 	}
 
 	/* Optional "Latest" card ---------------------------------------------------- */

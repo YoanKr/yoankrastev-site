@@ -230,8 +230,13 @@ The signup is `src/components/NewsletterSignup.astro`: a heading, a short pitch 
 The page the Instagram, TikTok and YouTube bios point at. Its one job is the newsletter.
 Full notes in [docs/links-page.md](docs/links-page.md); the short version:
 
-- **All of it is `src/lib/links.ts`** — name, bio, photo, buttons and their emoji, icons,
-  business address, and the signup box's heading and pitch. Changing a link or a label never
+- **All of it is `src/lib/links.ts`** — name, bio and its emoji, photo, buttons and their
+  emoji, icons, business address, and the signup box's heading and pitch. A bio line is
+  `{ emoji?, text, emojiAfter? }`; the emoji are decorative and hidden from screen readers,
+  like the buttons', so each line has to read properly without them.
+- **The avatar is a crop, not the original.** `src/assets/links/profile.jpg` is a 560px square
+  cut from the London photo on `/about`. `<Image>` crops from the centre, and the full shot is
+  wide, so uncropped it left the face about 20px across in the 112px circle. Changing a link or a label never
   means opening `links.astro`. Hide anything with `enabled: false` rather than deleting it.
 - **The newsletter is a form on the page, not a button to beehiiv** (changed 2026-11-28). It
   posts to the same `/api/subscribe` as the rest of the site with `placement="links"`, so a
@@ -355,6 +360,11 @@ Things that have already cost time here:
   and breaking one undoes the others. **Never add `Disallow: /ugc/` to `robots.txt`:** that
   publishes the path to anyone who reads the file *and* stops crawlers fetching the page, so
   they never see the `noindex` and can list the URL anyway.
+- **`<Image>` cannot upscale past the source, so asking for more than it has silently clamps.**
+  `width={360}` with `densities={[1, 2, 3]}` on a 560px file produced a 360, a 560 and another
+  560 — two identical files in the build, and a bigger download than the element needed. Size
+  the request to what the element actually displays: `/links` asks for 112 at 1x/2x/3x, which
+  is 112, 224 and 336.
 - **A `<video>`'s `width`/`height` attributes are presentational hints, so `aspect-ratio` loses
   to them.** `height="1280"` arrives as CSS `height: 1280px`, and `aspect-ratio: 9 / 16` cannot
   override a specified height: the `/ugc/` sample frames rendered 256x1280 instead of 256x455
