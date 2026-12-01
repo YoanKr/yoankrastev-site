@@ -165,7 +165,7 @@ Format
 
 ## Format text
 
-Vertical 9:16 video, clean audio, 30–40 seconds
+Vertical (3K) and Horizontal (4K), clean audio, 30–40 seconds
 
 ## Turnaround label
 
