@@ -1,4 +1,7 @@
 import type { ImageMetadata } from 'astro';
+// The London photo, the third one on /about. Imported from where it already lives rather
+// than copied into src/assets/links/, so there is one file to replace, not two.
+import profilePhoto from '../assets/about/About-3.jpeg';
 
 // EVERYTHING ON THE /links PAGE. Edit this file; never edit links.astro.
 //
@@ -68,22 +71,24 @@ export const LINKS = {
 		  Replace all three when the real bio is written.
 		*/
 		bio: [
-			'Ex-risk consultant, now risk taker.',
-			'Philosophy for doing hard things.',
-			'Essays + newsletter below.',
+			'Ex-risk consultant turned risk taker',
+			'Left finance for content full-time',
+			'See my essays and newsletter below',
 		],
 		/*
-		  PLACEHOLDER. Until a photo is set this renders as a circle with the initials in it,
-		  which is deliberate, not broken.
+		  The circle at the top of the page, 112px across. Astro crops whatever it is given
+		  to a square from the centre and serves WebP at the right size for the screen.
 
-		  To add the real photo:
-		    1. Put a square file, at least 800×800, in src/assets/links/.
-		    2. Import it at the top of this file:  import profilePhoto from '../assets/links/profile.jpg';
-		    3. Set `photo: profilePhoto` below.
-		  Astro crops it to a circle and serves WebP at the right size. Use the same photo as
-		  the social accounts.
+		  To change it: put the file in src/assets/links/ (or reuse one already in
+		  src/assets/about/, as this does), import it at the top of this file, and set it
+		  here. A square original of 800px or more is ideal; a portrait works, but the crop
+		  takes the middle, so a photo where the face sits high in the frame loses it. The
+		  `object-position` in links.astro is what nudges that crop if a photo needs it.
+
+		  Set this to `undefined` and the circle falls back to the initials, which is a
+		  deliberate placeholder rather than a broken image.
 		*/
-		photo: undefined as ImageMetadata | undefined,
+		photo: profilePhoto as ImageMetadata | undefined,
 		photoAlt: 'Yoan Krastev',
 	},
 

@@ -45,15 +45,20 @@ contradict them. That is also where "First issue goes out in January" lives.
 **The bio.** `profile.bio` is three strings, one per line. They should match the Instagram, TikTok
 and YouTube bios word for word, so someone who taps through recognises the same person.
 
-**The photo.** Put a square file, at least 800×800, in `src/assets/links/`, then at the top of
-`links.ts`:
+**The photo.** The circle at the top is 112px across. It currently reuses the London photo
+from `/about` — imported from `src/assets/about/` rather than copied, so there is one file to
+replace, not two. To change it, put a file in `src/assets/links/`, import it at the top of
+`links.ts` and set it as `profile.photo`:
 
 ```ts
 import profilePhoto from '../assets/links/profile.jpg';
 ```
 
-and set `photo: profilePhoto`. Astro crops it to a circle, serves WebP at 1×/2×/3× and keeps it
-small. Until then the page shows a circle with the initials, which is deliberate, not broken.
+Astro crops it to a square **from the centre** and serves WebP at 1×/2×/3×. That centre crop is
+the thing to watch: a wide shot survives it, but the face ends up small, and a photo with the
+face high in the frame loses the top of the head. A square original of 800px or more framed on
+the head and shoulders is what the circle really wants. Set `photo: undefined` and it falls back
+to a circle with the initials, which is a deliberate placeholder, not a broken image.
 
 **A new social icon.** Add a block to `socials` in `links.ts` with a `label`, an `href` and an
 `icon` name. The icon name must have a matching drawing in the `ICONS` list near the top of
@@ -138,8 +143,8 @@ The `utm` tags are already in the redirects either way, so option 1 needs no cha
 
 | Item | Notes |
 |---|---|
-| Profile photo | Placeholder: initials in a circle. Needs a square original, 800×800 or more, the same one as the social accounts. |
-| Bio | Placeholder, from the spec. Must end up identical to the three social bios. |
+| Profile photo | Set 2026-12-01 to the London photo, the third one on `/about`. It is a wide shot, so in the 112px circle the face is only about 20px across — fine, but a head-and-shoulders photo would read better from a phone. Swapping it is one import. |
+| Bio | Yoan's own three lines, set 2026-12-01. Still needs to match the Instagram, TikTok and YouTube bios word for word. |
 | Social preview image | `/links/` currently shares the site's default `og-default.png`. The spec wants a dedicated 1200×630 with the photo and name — worth doing once the real photo exists. See [images.md](images.md). |
 | Strava link | `strava.app.link/t8FUBnjwq8b` is a deep link rather than a profile URL. It works in a browser, but a plain `strava.com/athletes/<id>` URL would be more predictable. |
 | Tested in the real apps | Not yet opened inside the actual Instagram and TikTok browsers on a phone. Everything else on the acceptance checklist has been verified. |
