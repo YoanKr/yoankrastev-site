@@ -52,7 +52,12 @@ export type BioLine = {
 	 */
 	emoji?: string;
 	text: string;
-	/** Decorative emoji after the line, for the arrow that points at the buttons. */
+	/**
+	 * Decorative character after the line, for the arrow pointing at the buttons. A plain
+	 * '↓' rather than the ⬇️ emoji on purpose: a text arrow takes the bio's own muted
+	 * colour, where the emoji is a saturated blue tile and ends up the loudest thing on a
+	 * page whose only accent is meant to be the links.
+	 */
 	emojiAfter?: string;
 };
 
@@ -85,7 +90,7 @@ export const LINKS = {
 		bio: [
 			{ emoji: '💼', text: 'Ex-risk consultant turned risk taker' },
 			{ emoji: '🎥', text: 'Left finance for content full-time' },
-			{ emoji: '✍️', text: 'Essays and newsletter below', emojiAfter: '⬇️' },
+			{ emoji: '✍️', text: 'Essays and newsletter below', emojiAfter: '↓' },
 		] satisfies BioLine[],
 		/*
 		  The circle at the top of the page, 112px across. Astro crops whatever it is given
