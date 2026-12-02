@@ -275,8 +275,16 @@ site. Full notes in [docs/ugc-page.md](docs/ugc-page.md); the short version:
   Never add a `robots.txt` Disallow — see the pitfall below.
 - **Wording is in `src/content/pages/ugc.md`**, the normal rule, not the `/links` carve-out.
   `src/lib/ugc.ts` holds only settings: the dedicated UGC email, LinkedIn, the credential
-  cards and the five video slots. A slot with no video file shows a "coming soon" frame, and
+  cards and the video slots. A slot with no video file shows a "coming soon" frame, and
   `enabled: false` parks a card or a sample without deleting its wording.
+- **Four sample videos are live** (2026-12-02); the fifth is parked. They sit two to a row
+  from 48em and one per row on phones, fixed at two columns rather than auto-fitting, which
+  with four put three on one row and one alone on the next. Switching the fifth on makes it
+  2 + 2 + 1, so add a sixth or leave it off.
+- **`scripts/ugc-video.swift` prepares the files**, because ffmpeg is not installed on this
+  Mac and AVFoundation ships with macOS. `encode` scales a 1440x2560, 40-70 MB export down to
+  720x1280 at about 7 MB with the moov atom first; `poster` pulls any frame by timestamp.
+  Built-in `avconvert` is not enough: no bitrate control, and 23 MB for a 37-second clip.
 - **The credential cards are six, two to a row**: the roles, the graduate degrees, then the
   BSc and the CFA. **Keep the number even** — an odd one leaves a half-width box alone on the
   last row — so add and remove them in pairs or park one with `enabled: false`. Titles have to

@@ -63,25 +63,39 @@ no difference to any of the other five, so it is not worth the one it breaks.
 
 ## Adding or swapping a sample video
 
-1. **Export and re-encode.** An Instagram Edits export is usually 1080p and far too heavy.
-   Re-encode to 720×1280:
+1. **Re-encode it.** A finished export is 1440×2560 and 40–70 MB, which is both over
+   Cloudflare's 25 MiB per-file limit and far more than the page needs:
 
    ```bash
-   ffmpeg -i input.mp4 \
-     -vf "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30" \
-     -c:v libx264 -profile:v main -crf 26 -preset slow -pix_fmt yuv420p \
-     -c:a aac -b:a 128k -movflags +faststart \
-     public/ugc/revolut-v1.mp4
+   swift -suppress-warnings scripts/ugc-video.swift encode "~/Movies/UGC/.../UGC - Revolut.mp4" public/ugc/revolut-v1.mp4
    ```
 
-   Raise `-crf` to 28 if the file comes out over 8 MB; lower it if the result looks soft.
-   `+faststart` is what lets playback begin before the whole file has downloaded.
+   That scales to 720×1280, re-encodes H.264 + AAC at a bitrate that lands a 30–40s clip
+   around 7 MB, and puts the moov atom first so playback starts before the download
+   finishes. It prints the result and warns if the file came out over 8 MB; the knobs are
+   in the `CONFIG` block at the top of the script.
 
-2. **Make a poster frame** — the still shown before anyone taps play:
+   **It needs nothing installed.** ffmpeg is not on this Mac, and AVFoundation, which the
+   script uses, ships with macOS. `-suppress-warnings` only hides deprecation notices from
+   the Swift compiler. If you ever do install ffmpeg, the equivalent is:
 
    ```bash
-   ffmpeg -ss 1 -i public/ugc/revolut-v1.mp4 -frames:v 1 -q:v 3 src/assets/ugc/revolut-poster.jpg
+   ffmpeg -i input.mp4 -vf "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30" -c:v libx264 -profile:v main -crf 26 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart public/ugc/revolut-v1.mp4
    ```
+
+   `avconvert`, which *is* built in, is not enough on its own: it has no bitrate control and
+   `Preset1280x720` produced 23 MB for a 37-second clip.
+
+2. **Make a poster frame** — the still shown before anyone taps play. Pick the moment:
+
+   ```bash
+   swift -suppress-warnings scripts/ugc-video.swift poster public/ugc/revolut-v1.mp4 2.4 src/assets/ugc/revolut-poster.jpg
+   ```
+
+   The number is the timestamp in seconds, and **any frame will do** — it is a separate
+   image file, not something the browser derives from the video, so it can even be an image
+   that is not in the clip at all. Without a poster the browser shows a blank frame until
+   someone taps, which is why every sample has one.
 
 3. **Point the slot at both**, in `src/lib/ugc.ts`:
 
@@ -119,6 +133,11 @@ Renaming a sample slot means changing it in both places: `slug: 'tech'` in `ugc.
 Employers are described, never named, by Yoan's decision. The two descriptions plus the
 LinkedIn link are what identify them, so they should match what his LinkedIn says.
 
+The samples sit **two to a row** from tablet width up and one per row on phones. That is
+fixed at two columns rather than auto-fitting, because with four samples auto-fit put three
+on the first row and left one alone on the second. Four wants 2×2; six would want 2×3; five
+is the awkward number, which is why the parked fifth slot needs a sixth or a rethink.
+
 ## Why it is built this way
 
 - **No header, no footer.** A nav would invite a brand into the essay site, and the page is
@@ -126,8 +145,9 @@ LinkedIn link are what identify them, so they should match what his LinkedIn say
 - **Native `<video>`, not a TikTok or YouTube embed.** An embed means a third-party script
   and trackers, which this site does not allow, and in-app browsers handle them badly. These
   are same-origin files with no script at all, so the page still ships zero JavaScript.
-- **`preload="none"` on every video.** Five clips must not start downloading on someone's
-  mobile data before they have tapped anything. Nothing is fetched until play.
+- **`preload="none"` on every video.** Four clips at ~7 MB must not start downloading on
+  someone's mobile data before they have tapped anything. Nothing is fetched until play, so
+  the page itself stays light however many samples it carries.
 - **No `autoplay`, no `loop`, no `muted`.** The reader decides. A video that starts talking
   by itself in a quiet room closes the tab.
 - **`height: auto` on the video frame.** Load-bearing and easy to lose: a `<video>`'s
@@ -148,8 +168,9 @@ LinkedIn link are what identify them, so they should match what his LinkedIn say
 
 | Item | Notes |
 |---|---|
-| The five videos | None added yet; all five slots show the "coming soon" frame. Expected within a day or two of 2026-11-30. |
-| Page length | About 5,400px on a phone, and roughly 3,100px of that is the five sample cards at one per row. If it needs to be materially shorter, two-up video thumbnails is the lever: around 1,900px saved, at the cost of each clip being half the size. |
+| The fifth video | Four are live (2026-12-02). The fifth slot, `tech`, is parked with `enabled: false`. Switching it on makes the grid 2 + 2 + 1, so add the file at the same time — or add a sixth and keep it even. |
+| Poster frames | Chosen at Revolut 2.4s, Garmin 0.0s, Victorinox 0.0s, ROSSM 3.5s. Any other timestamp is one command; see above. |
+| Page length | About 4,900px on a phone, with the four sample cards one per row. Two-up on phones would save roughly 1,400px at the cost of halving each clip. |
 | The "Tech / app sample" slot | A placeholder. The NordVPN video was not made, so this is whichever product replaces it. |
 | Preview image | `/ugc/` uses the site's default `og-default.png`. A dedicated 1200×630 is a nice follow-up. |
 | Captions | `.vtt` files per video, if Yoan writes them. |

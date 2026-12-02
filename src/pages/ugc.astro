@@ -420,8 +420,17 @@ const samples = await Promise.all(
 		.contact__disclaimer {
 			margin-inline: 0;
 		}
+		/*
+		  Two to a row, not auto-fit. With four samples auto-fit put three on the first
+		  row and left one alone on the second; 2x2 is the shape four wants. A fifth
+		  video means revisiting this — six would be 2x3, five is the awkward number.
+		*/
 		.samples {
-			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+			grid-template-columns: 1fr 1fr;
+		}
+		/* Room to grow once each card has half the row rather than a third. */
+		.sample__video {
+			max-width: 20rem;
 		}
 		.row {
 			display: grid;

@@ -1,4 +1,8 @@
 import type { ImageMetadata } from 'astro';
+import garminPoster from '../assets/ugc/garmin-poster.jpg';
+import revolutPoster from '../assets/ugc/revolut-poster.jpg';
+import rossmPoster from '../assets/ugc/rossm-poster.jpg';
+import victorinoxPoster from '../assets/ugc/victorinox-poster.jpg';
 
 // SETTINGS FOR THE /ugc/ PORTFOLIO PAGE. The words are in src/content/pages/ugc.md;
 // this file holds the addresses, the links and the five video slots.
@@ -70,11 +74,15 @@ export type Sample = {
   its poster frame — a heavy file is the one thing that will lose a brand's attention.
 */
 export const SAMPLES: Sample[] = [
-	{ slug: 'revolut' },
-	// Placeholder slot. The NordVPN video was not made; swap in whichever product
-	// replaces it, and rename "## Tech title" / "## Tech description" in ugc.md to match.
-	{ slug: 'tech' },
-	{ slug: 'garmin' },
-	{ slug: 'victorinox' },
-	{ slug: 'rossm' },
+	{ slug: 'revolut', video: '/ugc/revolut-v1.mp4', poster: revolutPoster },
+	{ slug: 'garmin', video: '/ugc/garmin-v1.mp4', poster: garminPoster },
+	{ slug: 'victorinox', video: '/ugc/victorinox-v1.mp4', poster: victorinoxPoster },
+	{ slug: 'rossm', video: '/ugc/rossm-v1.mp4', poster: rossmPoster },
+	/*
+	  OFF until the fifth video exists. Switching it on with no `video` set shows a
+	  "coming soon" frame, which is fine but makes the grid 2 + 2 + 1 — so switch it on
+	  at the same time as adding the file. Its wording is "## Tech title" and
+	  "## Tech description" in ugc.md; rename both if the product changes.
+	*/
+	{ slug: 'tech', enabled: false },
 ];
