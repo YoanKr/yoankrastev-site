@@ -97,6 +97,43 @@ no difference to any of the other five, so it is not worth the one it breaks.
    that is not in the clip at all. Without a poster the browser shows a blank frame until
    someone taps, which is why every sample has one.
 
+   **Pick a frame that names the product.** All four clips carry a burnt-in product title for
+   the first few seconds, and a card whose still shows only a hand on a worktop tells a brand
+   nothing. Where the title and the spoken subtitles overlap, two tools get a clean one.
+
+   **A frame from the raw footage, captioned.** The subtitles are burnt in, so the finished
+   clip may have no moment that carries the title alone. Cut the still from the source file
+   in `~/Movies/UGC/` instead — that footage has no text on it at all — and add the title:
+
+   ```bash
+   swift -suppress-warnings scripts/ugc-video.swift poster "$HOME/Movies/UGC/Mock 2. ROSSM/End.MP4" 4.31 /tmp/rossm-base.jpg
+   swift -suppress-warnings scripts/ugc-video.swift caption /tmp/rossm-base.jpg "ROSSM\nCardholder" 0.30 src/assets/ugc/rossm-poster.jpg
+   ```
+
+   `caption` draws the text in Proxima Nova Extrabold, white with a heavy black outline,
+   matched to the captions the clips themselves carry. `0.30` is where the middle of the
+   text block sits, as a fraction of the height; `\n` breaks the line. Put it over an empty
+   part of the picture, never over the product, and compare it against a card whose caption
+   is the real burnt-in one before committing it. The weight, outline and size are in
+   `CONFIG`; two drawing passes make the outline, because one negative `.strokeWidth`
+   centres the stroke on the glyph and leaves the letters looking hollow.
+
+   **A frame from the clip with a subtitle painted out.** When the best composition is in the
+   finished clip and only the subtitle is in the way, take the same patch of background from a
+   moment in the same shot when no subtitle was up, and lay it over:
+
+   ```bash
+   swift -suppress-warnings scripts/ugc-video.swift poster public/ugc/victorinox-v1.mp4 2.61 /tmp/vic-base.jpg
+   swift -suppress-warnings scripts/ugc-video.swift poster public/ugc/victorinox-v1.mp4 0.44 /tmp/vic-donor.jpg
+   swift -suppress-warnings scripts/ugc-video.swift heal /tmp/vic-base.jpg /tmp/vic-donor.jpg 0.04 0.625 0.95 0.86 src/assets/ugc/victorinox-poster.jpg
+   ```
+
+   The four numbers are the rectangle to replace, as fractions from the top left, and the
+   edges are feathered so the seam does not show. **Both frames have to come from the same
+   locked-off take**, or the background will not line up — the Victorinox shot is on a tripod
+   from 0.0s to about 5.0s, which is why 0.44s can stand in for 2.61s. Zoom into the patch
+   afterwards and check the veining runs through it.
+
 3. **Point the slot at both**, in `src/lib/ugc.ts`:
 
    ```ts
@@ -169,7 +206,7 @@ is the awkward number, which is why the parked fifth slot needs a sixth or a ret
 | Item | Notes |
 |---|---|
 | The fifth video | Four are live (2026-12-02). The fifth slot, `tech`, is parked with `enabled: false`. Switching it on makes the grid 2 + 2 + 1, so add the file at the same time — or add a sixth and keep it even. |
-| Poster frames | Chosen at Revolut 2.4s, Garmin 0.0s, Victorinox 0.0s, ROSSM 3.5s. Any other timestamp is one command; see above. |
+| Poster frames | Revolut 2.4s of the clip; Garmin 4.03s; Victorinox 2.61s with the subtitle patched from 0.44s; ROSSM 4.31s of the raw `End.MP4` with a `ROSSM Cardholder` caption. Any other frame is one command; see above. |
 | Page length | About 4,900px on a phone, with the four sample cards one per row. Two-up on phones would save roughly 1,400px at the cost of halving each clip. |
 | The "Tech / app sample" slot | A placeholder. The NordVPN video was not made, so this is whichever product replaces it. |
 | Preview image | `/ugc/` uses the site's default `og-default.png`. A dedicated 1200×630 is a nice follow-up. |

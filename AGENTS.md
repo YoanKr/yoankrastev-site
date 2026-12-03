@@ -285,6 +285,13 @@ site. Full notes in [docs/ugc-page.md](docs/ugc-page.md); the short version:
   Mac and AVFoundation ships with macOS. `encode` scales a 1440x2560, 40-70 MB export down to
   720x1280 at about 7 MB with the moov atom first; `poster` pulls any frame by timestamp.
   Built-in `avconvert` is not enough: no bitrate control, and 23 MB for a 37-second clip.
+- **A poster has to name the product**, so it is worth more than frame 0. Each clip carries a
+  burnt-in title for a few seconds, but the spoken subtitles sit over the same frames, so two
+  more subcommands exist for the cases where the finished clip has no clean moment: `caption`
+  draws the title onto a still cut from the raw footage in `~/Movies/UGC/` (Proxima Nova
+  Extrabold, white on a heavy black outline, matched to the clips' own captions), and `heal`
+  covers a subtitle with the same patch of background from another moment of the same
+  locked-off take. Recipes and the current four frames are in [docs/ugc-page.md](docs/ugc-page.md).
 - **The credential cards are six, two to a row**: the roles, the graduate degrees, then the
   BSc and the CFA. **Keep the number even** — an odd one leaves a half-width box alone on the
   last row — so add and remove them in pairs or park one with `enabled: false`. Titles have to
