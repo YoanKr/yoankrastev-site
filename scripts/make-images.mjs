@@ -8,8 +8,10 @@
  *   npm install --no-save opentype.js @fontsource/source-serif-4 @fontsource/inter
  *   node scripts/make-images.mjs
  *
- * Colours are read from src/styles/tokens.css (the light palette) and the domain from
- * astro.config.mjs, so this file only holds the wording of the image itself.
+ * Nothing the image says is written here. The colours come from src/styles/tokens.css (the
+ * light palette), the domain from astro.config.mjs, and the tagline from the `description`
+ * in src/content/pages/site.md — the same line the site uses for search results, link
+ * previews and the RSS feed. Re-run this script after changing any of them.
  *
  * Text is converted to vector outlines rather than set as SVG text, because the SVG
  * renderer inside sharp uses system fonts and would not find the site's self-hosted ones.
@@ -22,9 +24,28 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// Wording on the social preview image. Keep SITE.ogImageAlt in src/consts.ts saying the same thing.
 const NAME = 'Yoan Krastev';
-const TAGLINE = 'Essays on work, ambition and leaving stable paths';
+
+/**
+ * The `description` from a wording file's frontmatter, with its quotes taken off. Those
+ * files tell whoever edits them to wrap the line in "double quotes" when it contains a
+ * colon, so both forms have to be read back.
+ */
+const frontmatterDescription = (file) => {
+	const frontmatter = fs.readFileSync(path.join(root, file), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+	if (!frontmatter) throw new Error(`${file} does not start with a frontmatter block.`);
+	// The commented guidance above the line starts with '#', so only the real line matches.
+	const line = frontmatter[1].match(/^description:[ \t]*(.+?)[ \t]*$/m);
+	if (!line) throw new Error(`${file} has no \`description:\` line in its frontmatter.`);
+	const quoted = line[1].match(/^"(.*)"$/) ?? line[1].match(/^'(.*)'$/);
+	return (quoted ? quoted[1] : line[1]).trim();
+};
+
+// The line under the name. Deliberately not written here: it is the site-wide description
+// from src/content/pages/site.md, which is also the fallback summary in search results and
+// link previews and the description of the RSS feed. One line in one place, so the picture
+// cannot end up saying something the site has stopped saying.
+const TAGLINE = frontmatterDescription('src/content/pages/site.md');
 
 const sharp = require('sharp');
 const opentypeModule = await import('opentype.js');
@@ -76,12 +97,41 @@ const outline = (font, string, x, y, size, letterSpacing = 0) => {
 const fill = (font, string, x, y, size, colour, letterSpacing = 0) =>
 	`<path d="${outline(font, string, x, y, size, letterSpacing)}" fill="${colour}"/>`;
 
+/** How wide `outline` will draw a string, in pixels. */
+const advance = (font, string, size, letterSpacing = 0) => {
+	const scale = size / font.unitsPerEm;
+	const glyphs = font.stringToGlyphs(string);
+	return glyphs.reduce((width, glyph, i) => {
+		const kerning = i < glyphs.length - 1 ? font.getKerningValue(glyph, glyphs[i + 1]) : 0;
+		return width + (glyph.advanceWidth + (Number.isFinite(kerning) ? kerning : 0)) * scale + letterSpacing * size;
+	}, 0);
+};
+
 // 1. Social preview image (1200×630). LinkedIn, Instagram DMs, iMessage, Slack.
+const TAGLINE_X = 100;
+const TAGLINE_SIZE = 34;
+
+/*
+  The tagline now comes from a file that is meant to be edited, and SVG text neither wraps
+  nor clips: too long and it simply runs off the side of the picture. Nobody would see that
+  until it was already on LinkedIn, so stop here instead, with the numbers to act on.
+*/
+const taglineWidth = advance(sans, TAGLINE, TAGLINE_SIZE);
+const taglineRoom = 1200 - TAGLINE_X * 2;
+if (taglineWidth > taglineRoom) {
+	throw new Error(
+		`The description in src/content/pages/site.md is too wide for public/og-default.png: ` +
+			`${Math.ceil(taglineWidth)}px of text, ${taglineRoom}px of room. Shorten the line by ` +
+			`roughly ${Math.ceil((taglineWidth - taglineRoom) / (taglineWidth / TAGLINE.length))} characters, ` +
+			`or lower TAGLINE_SIZE in this script.`,
+	);
+}
+
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <rect width="1200" height="630" fill="${bg}"/>
 ${fill(serif, NAME, 96, 300, 104, text, -0.01)}
-${fill(sans, TAGLINE, 100, 372, 34, muted)}
-${fill(sansMedium, domain, 100, 534, 28, accent)}
+${fill(sans, TAGLINE, TAGLINE_X, 372, TAGLINE_SIZE, muted)}
+${fill(sansMedium, domain, TAGLINE_X, 534, 28, accent)}
 </svg>`;
 await sharp(Buffer.from(og)).png({ compressionLevel: 9 }).toFile(path.join(root, 'public/og-default.png'));
 

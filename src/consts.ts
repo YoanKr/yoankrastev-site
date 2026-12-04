@@ -5,9 +5,10 @@ export const SITE = {
 	name: 'Yoan Krastev',
 	title: 'Yoan Krastev',
 	locale: 'en_GB',
-	// Default social preview image (1200×630) in /public.
+	// Default social preview image (1200×630) in /public. What it SAYS is not set here:
+	// scripts/make-images.mjs paints the description from src/content/pages/site.md into it,
+	// and BaseHead builds the image's alt text from that same line.
 	ogImage: '/og-default.png',
-	ogImageAlt: 'Yoan Krastev: essays on work, ambition and leaving stable paths',
 };
 
 export const SOCIAL_LINKS = [

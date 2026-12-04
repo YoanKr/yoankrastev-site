@@ -76,9 +76,13 @@ export const LINKS = {
 	meta: {
 		title: 'Yoan Krastev — links',
 		description: 'Essays on taking risks and doing the things that scare us. Newsletter, essays and where to find Yoan Krastev.',
-		/** 1200×630 preview image in /public. See docs/links-page.md for how to make a proper one. */
+		/*
+		  1200×630 preview image in /public. See docs/links-page.md for how to make a proper one.
+		  Its alt text is not here: the picture says the site-wide description from
+		  src/content/pages/site.md, so links.astro describes it with that same line instead of
+		  a copy that could end up contradicting it. Same reasoning as the signup wording below.
+		*/
 		ogImage: '/og-default.png',
-		ogImageAlt: 'Yoan Krastev: essays on work, ambition and leaving stable paths',
 	},
 
 	profile: {

@@ -32,6 +32,9 @@ const newsletterCopy = await getPageCopy('newsletter');
 
 const canonical = new URL('/links/', Astro.site);
 const ogImage = new URL(meta.ogImage, Astro.site);
+// og-default.png is painted with the description from site.md, so that line is what the
+// picture actually says. See the note on `meta.ogImage` in links.ts.
+const ogImageAlt = `${profile.name}: ${(await getPageCopy('site')).description}`;
 
 // A button's final href. The business one is built from `businessEmail` so the address
 // is written in exactly one place.
@@ -129,12 +132,12 @@ const initials = profile.name
 		<meta property="og:image" content={ogImage} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content={meta.ogImageAlt} />
+		<meta property="og:image:alt" content={ogImageAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={meta.title} />
 		<meta name="twitter:description" content={meta.description} />
 		<meta name="twitter:image" content={ogImage} />
-		<meta name="twitter:image:alt" content={meta.ogImageAlt} />
+		<meta name="twitter:image:alt" content={ogImageAlt} />
 
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 	</head>

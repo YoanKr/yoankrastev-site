@@ -18,15 +18,22 @@ interface Props {
 	noindex?: boolean;
 }
 
+/*
+  The site-wide wording file. Its `description` is the fallback summary for this page AND
+  the line scripts/make-images.mjs paints into public/og-default.png, so the default image
+  alt is built from it here rather than written out a second time and left to go stale.
+*/
+const siteCopy = await getPageCopy('site');
+
 const {
 	title,
-	description = (await getPageCopy('site')).description,
+	description = siteCopy.description,
 	type = 'website',
 	publishedTime,
 	modifiedTime,
 	tags = [],
 	image = SITE.ogImage,
-	imageAlt = SITE.ogImageAlt,
+	imageAlt = `${SITE.name}: ${siteCopy.description}`,
 	noindex = false,
 } = Astro.props;
 

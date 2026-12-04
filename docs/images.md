@@ -19,14 +19,31 @@ npm install --no-save opentype.js @fontsource/source-serif-4 @fontsource/inter
 node scripts/make-images.mjs
 ```
 
-The script reads the light palette from `src/styles/tokens.css` and the domain from
-`astro.config.mjs`, so after a palette change or a domain change it just needs re-running.
-The three packages are only needed by this script, which is why they are installed with
-`--no-save` rather than added to `package.json`.
+The script reads the light palette from `src/styles/tokens.css`, the domain from
+`astro.config.mjs` and the tagline from `src/content/pages/site.md`, so after a change to any of
+those it just needs re-running. The three packages are only needed by this script, which is why
+they are installed with `--no-save` rather than added to `package.json`.
 
-The wording on the preview image (the name and tagline) is at the top of
-`scripts/make-images.mjs`. If the tagline changes, update `SITE.ogImageAlt` in `src/consts.ts` to
-match, since that is what screen readers and some link previews read.
+## The tagline is read, not written
+
+The line under the name is the `description` in `src/content/pages/site.md` — the same line that
+is the fallback summary in search results, in link previews and in the RSS feed. It used to be a
+`TAGLINE` constant in the script, with a note to keep `SITE.ogImageAlt` in step by hand; it drifted
+the first time the tagline changed, and a picture saying the old line is the kind of thing nobody
+notices until it is on LinkedIn. Now there is one copy of it:
+
+- the script paints it into `og-default.png`;
+- `BaseHead.astro` builds the image's alt text from it (`Yoan Krastev: <description>`), so
+  `src/consts.ts` no longer holds an `ogImageAlt`;
+- `links.astro` does the same, which is why `src/lib/links.ts` has no `ogImageAlt` either, even
+  though every other word on `/links` lives in that file.
+
+**Changing the tagline therefore means re-running this script**, or the pixels and the alt text
+disagree. Nothing in the build catches that, because the PNG is a static file in `public/`.
+
+The line has to fit on one row: SVG text neither wraps nor clips, so an over-long one would simply
+run off the side of the card. The script measures it first and stops with the numbers rather than
+writing a broken image — about 1000px of room at the current size, which is roughly 60 characters.
 
 ## Why the script draws text as outlines
 
@@ -53,7 +70,9 @@ Any image editor will do, as long as:
   is fine but makes it darker on dark browser chrome.
 
 The filenames are referenced in `src/components/BaseHead.astro` (`SITE.ogImage` in
-`src/consts.ts` for the preview image), so keep the names or update both places.
+`src/consts.ts` for the preview image, `LINKS.meta.ogImage` for `/links`), so keep the names or
+update those places. A hand-made image that says something other than the site-wide description
+also needs its alt text un-wired from `site.md` in `BaseHead.astro` and `links.astro`.
 
 ## Per-article preview images
 
