@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
-// A square crop of the London photo (the third one on /about), framed on the head and
-// shoulders because the circle is only 112px across and the original is a wide shot.
+// A square crop of the navy-blazer headshot (the first one on /about), framed on the head
+// and shoulders because the circle is only 112px across. docs/links-page.md has the one sips
+// command that makes it, and the one for the London photo it replaced.
 import profilePhoto from '../assets/links/profile.jpg';
 
 // EVERYTHING ON THE /links PAGE. Edit this file; never edit links.astro.
@@ -74,7 +75,7 @@ export const LINKS = {
 	/** Browser tab, search results and link previews. */
 	meta: {
 		title: 'Yoan Krastev — links',
-		description: 'Essays on building a life that feels as good as it looks on paper. Newsletter, essays and where to find Yoan Krastev.',
+		description: 'Essays on taking risks and doing the things that scare us. Newsletter, essays and where to find Yoan Krastev.',
 		/** 1200×630 preview image in /public. See docs/links-page.md for how to make a proper one. */
 		ogImage: '/og-default.png',
 		ogImageAlt: 'Yoan Krastev: essays on work, ambition and leaving stable paths',
@@ -83,14 +84,16 @@ export const LINKS = {
 	profile: {
 		name: 'Yoan Krastev',
 		/*
-		  Three short lines. They should match the Instagram, TikTok and YouTube bios word
-		  for word, so someone who taps through recognises the same person. Leave `emoji` out
-		  for a line that does not need one.
+		  The same lines as the Instagram, TikTok and YouTube bios, so someone who taps
+		  through recognises the same person. One exception: the social bios also carry a
+		  dated line (the first-marathon date), which is left off here because this page is
+		  not somewhere Yoan will think to go and edit when it passes. Keep anything with a
+		  date in it on the social profiles only. Leave `emoji` out for a line without one.
 		*/
 		bio: [
 			{ emoji: '💼', text: 'Ex-risk consultant turned risk taker' },
-			{ emoji: '🎥', text: 'Left finance for content full-time' },
-			{ emoji: '✍️', text: 'Essays and newsletter below', emojiAfter: '↓' },
+			{ emoji: '🧠', text: 'Talks about growth, fear and discomfort' },
+			{ emoji: '✍️', text: 'Essays + newsletter', emojiAfter: '↓' },
 		] satisfies BioLine[],
 		/*
 		  The circle at the top of the page, 112px across. Astro crops whatever it is given
@@ -191,7 +194,7 @@ export const LINKS = {
 		*/
 		position: 'below' as 'above' | 'below',
 		heading: 'Risk Appetite',
-		pitch: 'A new essay every other week, plus shorter notes on what I’m thinking, doing and reading.',
+		pitch: 'Essays on taking risks and doing the things that scare us. Every other week.',
 	},
 
 	/*

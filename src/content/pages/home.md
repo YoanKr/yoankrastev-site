@@ -7,16 +7,16 @@
 #
 # description: the summary shown in Google results and in LinkedIn/Instagram link previews.
 # Keep it on one line. If it contains a colon, wrap the whole thing in "double quotes".
-description: Essays on building a life that feels as good as it looks on paper.
+description: Essays on taking risks and doing the things that scare us.
 ---
 
 ## Statement
 
-Essays on building a life that feels as good as it looks on paper.
+Essays on taking risks and doing the things that scare us.
 
 ## Byline
 
-By Yoan Krastev, an ex risk consultant turned risk taker.
+By Yoan Krastev, an ex-risk consultant turned risk taker.
 
 ## Recent heading
 

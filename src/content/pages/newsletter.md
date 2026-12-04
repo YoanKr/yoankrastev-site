@@ -15,7 +15,7 @@
 #
 # description: the summary shown in Google results and in link previews for the Newsletter page.
 # Keep it on one line. If it contains a colon, wrap the whole thing in "double quotes".
-description: "Risk Appetite: essays on building a life that feels as good as it looks on paper, sent to subscribers every other week."
+description: "Risk Appetite: essays on taking risks and doing the things that scare us, sent to subscribers every other week."
 ---
 
 ## Heading
@@ -24,11 +24,11 @@ Risk Appetite
 
 ## Intro
 
-Essays on building a life that feels as good as it looks on paper.
+Essays on taking risks and doing the things that scare us.
 
 ## Text
 
-New material goes to subscribers first before it appears on the site. I write about fulfilment, relationships, ambition, health and work, and the trade-offs between them. I’m writing from inside my own experiment: I left a stable career to find out what else there is.
+New material goes to subscribers first before it appears on the site. I write about fulfilment, relationships, ambition, health and work, and the trade-offs between them. I’m writing from my own experience: I left *the* dream life to build *my* dream life.
 
 Every other week, you’ll get a new essay plus shorter notes on what I’m thinking, doing and reading.
 

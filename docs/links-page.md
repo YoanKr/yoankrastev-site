@@ -49,10 +49,26 @@ recognises the same person. The emoji are marked decorative and skipped by scree
 the buttons, so each line has to read properly without them.
 
 **The photo.** The circle at the top is 112px across. It is
-`src/assets/links/profile.jpg`, a 560px square cut from the London photo on `/about` and framed
-on the head and shoulders — the full shot is wide, and in a circle this size it left the face
-about 20px across. To change it, put a file in `src/assets/links/`, import it at the top of
-`links.ts` and set it as `profile.photo`:
+`src/assets/links/profile.jpg`, a 560px square cut from the navy-blazer headshot, the first
+photo on `/about`. Either crop is one `sips` command from the original:
+
+```bash
+sips -c 600 600 --cropOffset 200 190 src/assets/about/About-1.jpg --out src/assets/links/profile.jpg && sips -Z 560 src/assets/links/profile.jpg
+```
+
+```bash
+sips -c 560 560 --cropOffset 422 185 src/assets/about/About-3.jpeg --out src/assets/links/profile.jpg
+```
+
+The first is the blazer headshot in use; the second is the London photo it replaced (changed
+2026-12-04). **The size the crop has to work at is 112px, not the one on your screen.** The
+London shot is wide, so a centre crop of it left the face about 20px across in the circle and
+read as a bridge with a person in front of it; the headshot is already framed on the head, so
+at 112px it is a recognisable face. Nothing else about the two photos matters at that size —
+the blazer reads as a dark collar, not as a suit.
+
+To use a different one, put a file in `src/assets/links/`, import it at the top of `links.ts`
+and set it as `profile.photo`:
 
 ```ts
 import profilePhoto from '../assets/links/profile.jpg';

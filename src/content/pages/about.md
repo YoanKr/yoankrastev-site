@@ -22,7 +22,7 @@ About
 
 ## Row 1
 
-My name is Yoan – an ex risk consultant turned risk taker. I quit the finance job and moved across the world to spend my time doing the things I always put off and was too scared to try. Writing is part of that – about things most people feel but rarely say, about the goals we’re taught to chase without ever asking if they’re worth it.
+My name is Yoan – an ex-risk consultant turned risk taker. I quit the finance job and moved across the world to spend my time doing the things I always put off and was too scared to try. Writing is part of that – about things most people feel but rarely say, about the goals we’re taught to chase without ever asking if they’re worth it.
 
 Leaving might look strange from the outside. But once the restlessness had laid its roots in my head, the decision stopped being a choice. I had to try, even if that went against everything I had done up until that point.
 
