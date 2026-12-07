@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
@@ -67,6 +68,17 @@ const copy = await getPageCopy('essays');
 					{draft && <span class="draft">&ensp;·&ensp;Draft (hidden in production)</span>}
 				</p>
 			</header>
+			{
+				thumbnail && (
+					/*
+					  No `widths`/`sizes`. Thumbnails are SVG line art, and Astro cannot rasterise an
+					  SVG: asking for three widths just copies the same 36 KB file three times and
+					  writes a srcset of identical URLs. A vector scales to any size on its own.
+					  `eager`, because it is the one image above the fold on this page.
+					*/
+					<Image class="thumb" src={thumbnail} alt={thumbnailAlt ?? ''} loading="eager" />
+				)
+			}
 			<div class="prose">
 				<Content />
 			</div>
@@ -100,6 +112,35 @@ const copy = await getPageCopy('essays');
 
 	.draft {
 		color: var(--color-accent);
+	}
+
+	/*
+	  The article's drawing, between the meta line and the first paragraph. It is the same
+	  1.9:1 line art as the card on the homepage and the row on /essays, so a reader arrives
+	  at the piece they just tapped rather than at a wall of text.
+
+	  It is NOT a hero image: it sits inside the reading column rather than bleeding to the
+	  full width of the page, it is drawn art rather than stock photography, and it is at most
+	  a third of a phone screen tall, so the first paragraph is still visible without scrolling.
+	  That is the line this keeps on the right side of.
+	*/
+	.thumb {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1.9 / 1;
+		margin-top: 2rem;
+		object-fit: contain;
+	}
+
+	/* Line art in the light palette, inverted in dark mode exactly as the figures inside the
+	   article are. It sits outside .prose, so global.css's rule does not reach it. */
+	:global([data-theme='dark']) .thumb {
+		filter: invert(1) hue-rotate(180deg);
+	}
+
+	/* The body's own top margin would stack on the picture's, so hand the spacing to one of them. */
+	.thumb + .prose {
+		margin-top: 2rem;
 	}
 
 	.read-next {

@@ -304,6 +304,34 @@ tab cannot be blocked but counts requests, not page views per essay.
 **Disable**. Nothing in the repo changes either way. Turning it off or leaving it on is Yoan's
 call, not an agent's.
 
+## Illustrations
+
+**Every essay opens with its own drawing.** Decided 2026-12-07, reversing the original rule.
+
+Until then an article page had no picture at all. The thumbnail existed, but only on the homepage
+card and the `/essays` row, so tapping an illustrated card landed the reader on an unbroken column
+of text — the drawing did the work of getting the tap and then vanished. The first essay shipped
+that way and it was the first thing noticed about it. The same `thumbnail` now also renders at the
+top of the article, between the meta line and the first paragraph. No new frontmatter, no second
+file, no change to the schema: it is the picture that was already there.
+
+This is the way forward for new essays. Give each one a thumbnail. An essay without one still
+builds and still looks deliberate — title, meta line, text — but it loses its card art, its
+opening image and its social preview in one go, because all three are made from that single file.
+
+**Why this is not the "no hero images" rule being quietly dropped.** A hero is a full-bleed
+photograph that pushes the writing below the fold. This is the opposite on all three counts: it is
+capped at the reading column (`--measure`, 627px on a laptop) rather than the page frame, it is
+line art in two colours rather than a photograph, and at 1.9:1 it is roughly a third of a phone
+screen, measured — the first paragraph is still on screen at 390x844 without scrolling. Those are
+the three things that would have to stay true of any future change here. A photograph, a
+full-width crop, or a taller aspect ratio would each make it a hero, and the constraint would
+then be worth re-reading rather than re-interpreting.
+
+Dark mode inverts it exactly as it inverts figures inside an article. The rule has to be written
+again in the page's own styles, because `global.css` keys its inversion to `.prose img`, and the
+drawing deliberately sits outside the prose.
+
 ## Content
 
 **The three long articles and the one draft are placeholders.** Written 2026-09-19.

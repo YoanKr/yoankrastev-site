@@ -170,10 +170,21 @@ Put every image an article uses in `src/assets/essays/` and reference it relativ
   close to the dark accent. Keep new figures to those two colours and leave the background
   transparent, or they will not survive the inversion. Photographs are never inverted; the rule is
   keyed to `.svg` only.
-- **Thumbnails** are optional, one per article, drawn at **1.9:1**. They appear on the homepage
-  cards and, picture-left in the manner of a newspaper, on the `/essays` rows. The article page
-  itself has no hero image. Same colour rules as figures, and strip any background rectangle so
-  the card shows through. Name the file after the slug: `<slug>-thumb.svg`.
+- **Thumbnails** are optional, one per article, drawn at **1.9:1**, and they appear in three
+  places: the homepage cards, the `/essays` rows picture-left in the manner of a newspaper, and
+  **at the top of the article itself**, between the meta line and the first paragraph (added
+  2026-12-07 — before that the article page had no picture at all, and a reader who tapped a
+  card arrived at a wall of text). Same colour rules as figures, and strip any background
+  rectangle so the card shows through. Name the file after the slug: `<slug>-thumb.svg`.
+  **Give every new essay one.** It is the only illustration the piece gets, it is what the reader
+  sees first, and it is what the social preview PNG is made from.
+- **The article drawing is not a hero image**, and the difference is what keeps it inside the
+  design constraints: it sits in the reading column rather than bleeding full-width, it is drawn
+  line art rather than a photograph, and at 1.9:1 it is about a third of a phone screen tall, so
+  the first paragraph is still on screen without scrolling. A full-bleed picture, a photograph or
+  a taller crop would each cross that line. It is rendered with a bare `<Image>` — no `widths`
+  or `sizes`, because Astro cannot rasterise an SVG and asking for three widths just writes the
+  same file three times behind a srcset of identical URLs.
 - **Social previews.** Platforms reject SVG, so every article with a thumbnail also needs a PNG at
   `public/og/<slug>.png`, which the article page points `og:image` at. Generate them with
   `node scripts/make-article-og.mjs` (it rewrites all of them, and reads the background colour
@@ -320,7 +331,7 @@ Reading-first. Whitespace does the structural work.
 - Sans-serif (Inter) only for nav, metadata (dates, reading time, labels), footer and the button.
 - Near-black on off-white by default, plus a dark theme driven by the same tokens.
 - A single accent colour, used sparingly: links and hover states only. Not for headings, backgrounds, buttons at rest or decoration. (The salmon tail of the Risk Appetite mark is part of the logo, with its own token, not a use of the accent.)
-- No shadows, no gradients, no section dividers or rules, no hero images, no feature grids. Separate things with space.
+- No shadows, no gradients, no section dividers or rules, no feature grids. Separate things with space. No hero images either, in the usual sense of a full-bleed photograph behind or above a title — but since 2026-12-07 an article does open with its own thumbnail, inside the reading column, at 1.9:1. See *Figures and thumbnails* for where that line sits.
 - Two exceptions, both in `--color-surface`: the header and footer sit on full-width bands (no border, not sticky), and a few self-contained blocks are **panels** (the global `.panel` class: soft rounded corners `--radius-panel`, padding `--space-panel`, no border, no shadow). Panels are: article cards on the homepage (compact, three in a row on laptops) and on `/essays` (one long card per row, with date, reading time and tags in a left column on wider screens); in both the whole card is the link. Also the newsletter signup on the homepage, under every article and on `/about`. Not boxed (revised 2026-11-17, too many boxes): the homepage About teaser, the `/about` rows, "Read next", everything on `/newsletter` including its button (`boxed={false}`), and the running text of an article. Photos have `--radius-photo` corners.
 - Header: "Home" on the left; Essays, About, Newsletter and the light/dark switch on the right. Keep the switch visually distinct from the text links. The current page's nav link is underlined in the text colour (never the accent). Every header link is at least 44px tall.
 - Bylines: the homepage statement has a byline (`## Byline` in `home.md`), and every article's meta line starts with one (`## Byline` in `essays.md`).
