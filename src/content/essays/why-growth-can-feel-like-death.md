@@ -2,11 +2,10 @@
 title: Why Growth Can Feel Like Death
 subtitle: On the habits, the people and the versions of ourselves we lose along the way.
 description: Growth is as much about removing as it is about adding. On the habits that worked, the people who drift away, and the version of you that goes with them.
-pubDate: 2026-12-08
+pubDate: 2026-12-09
 tags: [growth, change, discipline]
 thumbnail: ../../assets/essays/why-growth-can-feel-like-death-thumb.webp
 thumbnailAlt: A figure looking upward, with paler versions of himself peeling away behind him like torn paper.
-draft: true
 ---
 
 Growth comes in many forms. And to me, most of them feel like a death, of sorts. Not the sudden pain-free one, but the slow ‘death by a thousand cuts’ type. It is like a constant internal battle where the desire for growth has to fight off the instincts of comfort and complacency.

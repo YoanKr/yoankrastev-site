@@ -1,6 +1,6 @@
 ---
 /**
- * The sign-off at the foot of an essay: Yoan's photograph, his name, a short bio and a link
+ * The sign-off at the foot of an essay: Yoan's photograph, a short bio and a link
  * to /about. It ends the piece — without it the last paragraph ran straight into "Read next" —
  * and it tells a reader who arrived from LinkedIn who has been talking to them, just before
  * the newsletter asks for their address.
@@ -10,7 +10,6 @@
  * photograph is the `author` slot in src/lib/photos.ts.
  */
 import { Image } from 'astro:assets';
-import { SITE } from '../consts';
 import { PHOTOS } from '../lib/photos';
 
 interface Props {
@@ -38,7 +37,6 @@ const photo = PHOTOS.author;
 				<Image class="avatar" src={photo.src} alt={photo.alt} width={112} densities={[1, 2, 3]} />
 			)
 		}
-		<p class="name">{SITE.name}</p>
 	</div>
 	<div class="what">
 		<div class="bio" set:html={bio} />
@@ -52,14 +50,9 @@ const photo = PHOTOS.author;
 	}
 
 	/*
-	  On a phone the picture and the name sit on one line, with the bio under them: a column
-	  narrow enough for a 112px circle beside text leaves the text about twenty characters wide.
+	  On a phone the picture sits on its own line with the bio under it: a column narrow enough
+	  for a 112px circle beside text leaves the text about twenty characters wide.
 	*/
-	.who {
-		display: flex;
-		align-items: center;
-		gap: 0.875rem;
-	}
 
 	.avatar {
 		flex: none;
@@ -67,13 +60,6 @@ const photo = PHOTOS.author;
 		height: 72px;
 		border-radius: 50%;
 		object-fit: cover;
-	}
-
-	.name {
-		font-family: var(--font-sans);
-		font-size: var(--text-nav);
-		font-weight: 600;
-		line-height: var(--leading-tight);
 	}
 
 	.what {
@@ -99,8 +85,8 @@ const photo = PHOTOS.author;
 
 	/*
 	  From 30em the reading column is wide enough for the picture to stand beside the text, the
-	  way a magazine sets a note on the author. The name goes under the picture, where a caption
-	  belongs. The override comes after the base rules, or it would lose on source order.
+	  way a magazine sets a note on the author. The override comes after the base rules, or it
+	  would lose on source order.
 	*/
 	@media (min-width: 30em) {
 		.author-note {
@@ -111,18 +97,11 @@ const photo = PHOTOS.author;
 
 		.who {
 			flex: none;
-			flex-direction: column;
-			gap: 0.75rem;
-			width: 112px;
 		}
 
 		.avatar {
 			width: 112px;
 			height: 112px;
-		}
-
-		.name {
-			text-align: center;
 		}
 
 		.what {
