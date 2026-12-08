@@ -95,6 +95,7 @@ src/
     Header.astro            Home link, nav (Essays, About, Newsletter), light/dark switch
     Footer.astro            Text links: LinkedIn, Email, RSS
     EssayList.astro         Title / date / excerpt list: layout="grid" (homepage) or "index" (/essays)
+    AuthorNote.astro        The sign-off at the foot of an essay: photo, name, bio, link to /about
     NewsletterSignup.astro  Mark + heading, pitch, button linking to beehiiv (see Newsletter below)
     RiskAppetiteMark.astro  The newsletter's logo (bell curve, filled right tail) as inline SVG
     Photo.astro             A photo slot: optimised image, or an empty 4:5 frame until one is added
@@ -116,7 +117,7 @@ src/
     global.css              Page frame, reading column, prose styles. Uses tokens only.
   assets/
     fonts/                  Self-hosted woff2 files + OFL licences
-    about/                  Photos for the homepage and About page
+    about/                  Photos for the homepage and About page (+ Home-avatar.jpg, the circle)
     essays/                 Figures and thumbnails used by articles (<slug>-thumb.svg or .webp)
     ugc/                    Poster frames for the /ugc/ sample videos
 ```
@@ -229,7 +230,7 @@ While the collection is empty, the homepage and `/essays` show the `## Empty sta
 
 ## Adding photos
 
-Photo slots are defined in `src/lib/photos.ts`: `PHOTOS.home` (homepage About teaser) and `PHOTOS.about` (the three About rows, top to bottom). Put the image in `src/assets/about/`, import it in `photos.ts`, and set it as that slot's `src` with real alt text. Slots without a `src` render as empty frames. Frames are portrait 4:5 and photos are cropped to fit. The About page has one row per `PHOTOS.about` entry, and each row's text is the `## Row N` section of `about.md`. Adding a fourth photo therefore needs a `## Row 4` section.
+Photo slots are defined in `src/lib/photos.ts`: `PHOTOS.home` (homepage About teaser), `PHOTOS.author` (the circle in the sign-off under every essay) and `PHOTOS.about` (the three About rows, top to bottom). `author` is the same photograph as `home`, cut square first, because a circle crops from the centre and the centre of the full portrait is a jacket — change the two together. Put the image in `src/assets/about/`, import it in `photos.ts`, and set it as that slot's `src` with real alt text. Slots without a `src` render as empty frames. Frames are portrait 4:5 and photos are cropped to fit. The About page has one row per `PHOTOS.about` entry, and each row's text is the `## Row N` section of `about.md`. Adding a fourth photo therefore needs a `## Row 4` section.
 
 ## Changing the palette, fonts or sizes
 
@@ -368,11 +369,14 @@ Reading-first. Whitespace does the structural work.
 - An essay opens with its title, the meta line, then the **subtitle** — the standfirst, a frontmatter
   field set in italics — and then its thumbnail. The drawing sits under the subtitle rather than above
   it (changed 2026-12-08), so the title block is read in one piece before the picture interrupts.
-- Essays close with a **sign-off**: one muted italic line on the author, the `## End note` section of
-  `essays.md`. It is the same on every essay and its job is to end the piece — without it the last
-  paragraph ran straight into "Read next". No rule above it; space and the change of voice separate
-  them, as everywhere else here. Keep it to a sentence or two, and remember that it dates: it
-  currently mentions the six months Yoan gave himself.
+- Essays close with a **sign-off** (`AuthorNote.astro`): Yoan in a circle, his name under it, a short
+  first-person bio and a link to `/about`. Its job is to end the piece — without it the last paragraph
+  ran straight into "Read next" — and to say who has been talking, just before the newsletter asks for
+  an address. The picture stands beside the text from 30em and sits on one line with the name below
+  that. No rule above it; space and the change of voice separate it, as everywhere else here. Every
+  word is `## End note` and `## End note link` in `essays.md`, the same on every essay. Keep the bio to
+  a sentence or two, and remember that it dates: it currently mentions the six months Yoan gave
+  himself.
 - Articles end with a "Read next" link (the next older article, or the next newer one for the oldest), then the signup. With a single article it is left out. Footer: LinkedIn, Email, RSS as text links (set in `src/consts.ts`). No icon sets.
 
 ### Layout and widths

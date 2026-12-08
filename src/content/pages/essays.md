@@ -32,7 +32,11 @@ By Yoan Krastev
 
 ## End note
 
-Yoan Krastev left risk consulting in 2026 and gave himself six months to find out whether writing can pay for itself. He writes Risk Appetite from Bangkok.
+My name is Yoan – an ex-risk consultant turned risk taker. I left my job in finance to see if I can make a living from content. Six months from now, I will have an answer.
+
+## End note link
+
+[More about Yoan](/about/)
 
 ## Read next heading
 

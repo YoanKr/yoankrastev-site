@@ -1,0 +1,132 @@
+---
+/**
+ * The sign-off at the foot of an essay: Yoan's photograph, his name, a short bio and a link
+ * to /about. It ends the piece — without it the last paragraph ran straight into "Read next" —
+ * and it tells a reader who arrived from LinkedIn who has been talking to them, just before
+ * the newsletter asks for their address.
+ *
+ * Every word comes from src/content/pages/essays.md (`## End note` and `## End note link`),
+ * so it is the same on every essay and changing it means editing one markdown file. The
+ * photograph is the `author` slot in src/lib/photos.ts.
+ */
+import { Image } from 'astro:assets';
+import { SITE } from '../consts';
+import { PHOTOS } from '../lib/photos';
+
+interface Props {
+	/** The bio, rendered markdown from `## End note`. */
+	bio: string;
+	/** The link under it, rendered markdown from `## End note link`. */
+	link: string;
+}
+
+const { bio, link } = Astro.props;
+const photo = PHOTOS.author;
+---
+
+<footer class="author-note">
+	<div class="who">
+		{
+			photo.src && (
+				/*
+				  112px across at most, so 1x/2x/3x is 112, 224 and 336 — the same request /links
+				  makes. The source is 560px square: asking for more than it has would silently
+				  clamp and write the same file twice (see the <Image> pitfall in AGENTS.md).
+				  `densities` rather than `widths`, because `widths` also emits a full-size copy
+				  as the fallback `src`, and 16 KB nobody downloads is still 16 KB in the build.
+				*/
+				<Image class="avatar" src={photo.src} alt={photo.alt} width={112} densities={[1, 2, 3]} />
+			)
+		}
+		<p class="name">{SITE.name}</p>
+	</div>
+	<div class="what">
+		<div class="bio" set:html={bio} />
+		<p class="more" set:html={link} />
+	</div>
+</footer>
+
+<style>
+	.author-note {
+		margin-top: 3.5rem;
+	}
+
+	/*
+	  On a phone the picture and the name sit on one line, with the bio under them: a column
+	  narrow enough for a 112px circle beside text leaves the text about twenty characters wide.
+	*/
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+	}
+
+	.avatar {
+		flex: none;
+		width: 72px;
+		height: 72px;
+		border-radius: 50%;
+		object-fit: cover;
+	}
+
+	.name {
+		font-family: var(--font-sans);
+		font-size: var(--text-nav);
+		font-weight: 600;
+		line-height: var(--leading-tight);
+	}
+
+	.what {
+		margin-top: 1rem;
+	}
+
+	.bio {
+		font-size: var(--text-small);
+		line-height: var(--leading-body);
+		color: var(--color-text-muted);
+		text-wrap: pretty;
+	}
+
+	.bio :global(p + p) {
+		margin-top: 0.75em;
+	}
+
+	.more {
+		margin-top: 0.625rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-meta);
+	}
+
+	/*
+	  From 30em the reading column is wide enough for the picture to stand beside the text, the
+	  way a magazine sets a note on the author. The name goes under the picture, where a caption
+	  belongs. The override comes after the base rules, or it would lose on source order.
+	*/
+	@media (min-width: 30em) {
+		.author-note {
+			display: flex;
+			align-items: flex-start;
+			gap: 1.75rem;
+		}
+
+		.who {
+			flex: none;
+			flex-direction: column;
+			gap: 0.75rem;
+			width: 112px;
+		}
+
+		.avatar {
+			width: 112px;
+			height: 112px;
+		}
+
+		.name {
+			text-align: center;
+		}
+
+		.what {
+			margin-top: 0;
+		}
+	}
+</style>
