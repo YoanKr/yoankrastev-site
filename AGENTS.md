@@ -38,6 +38,8 @@ A saved markdown edit shows up in the browser in a second or two. If a change to
 1. `npx astro build` — must complete with no errors.
 2. `find dist/client -name '*.js' | wc -l` — must be `0`. The theme script is inline; anything else means client-side JavaScript crept in. (`dist/server` holds the Worker that runs `/api/subscribe`; that one is meant to be there.)
 3. `grep -rl "<slug of a draft>" dist | wc -l` — must be `0` when a draft exists. Drafts must not reach the build.
+   A draft that references pictures is the one case where this does not pass on its own; see *A draft with artwork
+   still puts its artwork in the build* under Pitfalls.
 4. Look at the pages you touched at 375px and 1440px, in both light and dark themes.
 5. For a refactor that should not change the visible site, build the previous commit into a scratch directory (`git worktree add`), strip the HTML tags from both builds and diff the text. That is how the move of page wording into markdown was verified as visually identical.
 
@@ -379,6 +381,18 @@ Things that have already cost time here:
 - **Internal links end with a slash** (`/essays/`, `/about/`), matching the canonical URLs and the sitemap.
 - **`public/_redirects` is the only thing keeping the old `/articles/...` links alive.** It is a Cloudflare
   Workers file, inert under `astro dev`, so a URL change can only be verified on the deployed site.
+- **A draft with artwork still puts its artwork in the build.** Astro emits an asset as soon as
+  a content entry references it, and it does not care that no page renders that entry, so a
+  draft's `thumbnail:` and any `![](…)` in its body land in `dist/client/_astro/` under their own
+  names. The text never does, nor does the essay reach a page, the sitemap or the feed — but
+  `<slug>-thumb.svg` in the asset list gives the title away, so build check 3 fails and it is
+  right to. A draft with no pictures is clean. So: while a piece is a draft **with** its drawings
+  wired up, keep it local — commit it, do not push — and push once `draft: false` makes the
+  artwork something you meant to publish.
+- **The OG preview PNG has to wait for publication too.** `node scripts/make-article-og.mjs`
+  writes `public/og/<slug>.png` for every essay that has a thumbnail, draft or not, and
+  everything in `public/` is copied into the build verbatim. Run it after flipping `draft: false`,
+  never before.
 - **Fonts, images and the UGC sample videos are the only binary assets.** Don't add an image to `public/` that could live in `src/assets/` and be optimised by Astro. The one exception is `public/ugc/*.mp4`: Astro does not process video, and these must keep a stable URL, so they are served raw. Keep each under 8 MB (Cloudflare's hard limit for a Worker static asset is 25 MiB), always version the filename, and never commit raw footage — every version committed stays in git history. If the repo gets heavy, move them to R2; [docs/ugc-page.md](docs/ugc-page.md) has the path.
 - **`/ugc/` must stay out of the nav, the footer, the sitemap, `/links` and the RSS feed.** It
   is unlisted on purpose. Three things keep it that way — the forced `noindex` in
