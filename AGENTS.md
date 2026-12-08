@@ -33,6 +33,18 @@ astro dev --background
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 A saved markdown edit shows up in the browser in a second or two. If a change to a component's styles seems not to apply, restart the dev server before investigating; its CSS occasionally goes stale.
 
+**A redrawn picture is worse than stale: it does not come back at all.** The Cloudflare adapter
+runs the dev server inside the Workers runtime, which caches `/_image` responses on disk with
+`max-age=31536000, immutable`, so redrawing an SVG leaves `astro dev` serving the old one for a
+year — through edits, reloads and a dev-server restart alike. `curl -I` on the image URL shows
+`cf-cache-status: HIT` when this is what is happening. Clear it:
+
+```
+astro dev stop && rm -rf .wrangler/state/v3/cache node_modules/.mf && astro dev --background
+```
+
+Then reload the page past the browser's own cache, which has also been told to keep it for a year.
+
 ### Before finishing a change
 
 1. `npx astro build` — must complete with no errors.
@@ -51,6 +63,7 @@ docs/                       decisions.md, roadmap.md, deployment.md, images.md (
 scripts/
   make-images.mjs           Regenerates the site's social preview image and icons from the tokens
   make-article-og.mjs       Regenerates public/og/<slug>.png from each article's thumbnail
+  make-essay-figures.mjs    Draws an essay's thumbnail and in-text figures into src/assets/essays/
 public/
   og-default.png            Default social preview image (1200×630), used on every page but /newsletter
   og-newsletter.png         Risk Appetite preview image (1200×630, logo and name), used on /newsletter
@@ -187,6 +200,14 @@ Put every image an article uses in `src/assets/essays/` and reference it relativ
   a taller crop would each cross that line. It is rendered with a bare `<Image>` — no `widths`
   or `sizes`, because Astro cannot rasterise an SVG and asking for three widths just writes the
   same file three times behind a srcset of identical URLs.
+- **New figures are drawn by a script, not by hand.** `node scripts/make-essay-figures.mjs`
+  writes the second essay's thumbnail and its two figures into `src/assets/essays/`, reading the
+  ink and accent from `tokens.css`, so a palette change can be followed by a re-run. It needs the
+  same one-off install as the image script (`npm install --no-save opentype.js
+  @fontsource/source-serif-4 @fontsource/inter`). Labels are converted to vector outlines there,
+  because an `<img>` is its own document and cannot reach the site's self-hosted fonts — SVG
+  `<text>` would fall back to whatever the reader's machine happens to have. The first essay's
+  figures predate this and are still static files drawn in matplotlib elsewhere.
 - **Social previews.** Platforms reject SVG, so every article with a thumbnail also needs a PNG at
   `public/og/<slug>.png`, which the article page points `og:image` at. Generate them with
   `node scripts/make-article-og.mjs` (it rewrites all of them, and reads the background colour
