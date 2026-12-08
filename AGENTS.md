@@ -63,7 +63,6 @@ docs/                       decisions.md, roadmap.md, deployment.md, images.md (
 scripts/
   make-images.mjs           Regenerates the site's social preview image and icons from the tokens
   make-article-og.mjs       Regenerates public/og/<slug>.png from each article's thumbnail
-  make-essay-figures.mjs    Draws an essay's thumbnail and in-text figures into src/assets/essays/
 public/
   og-default.png            Default social preview image (1200×630), used on every page but /newsletter
   og-newsletter.png         Risk Appetite preview image (1200×630, logo and name), used on /newsletter
@@ -118,7 +117,7 @@ src/
   assets/
     fonts/                  Self-hosted woff2 files + OFL licences
     about/                  Photos for the homepage and About page
-    essays/                 Figures and thumbnails used by articles (<slug>-thumb.svg)
+    essays/                 Figures and thumbnails used by articles (<slug>-thumb.svg or .webp)
     ugc/                    Poster frames for the /ugc/ sample videos
 ```
 
@@ -190,24 +189,31 @@ Put every image an article uses in `src/assets/essays/` and reference it relativ
   **at the top of the article itself**, between the meta line and the first paragraph (added
   2026-12-07 — before that the article page had no picture at all, and a reader who tapped a
   card arrived at a wall of text). Same colour rules as figures, and strip any background
-  rectangle so the card shows through. Name the file after the slug: `<slug>-thumb.svg`.
+  rectangle so the card shows through. Name the file after the slug: `<slug>-thumb.svg`, or
+  `<slug>-thumb.webp` when the artwork is painted rather than drawn in lines (the second
+  essay's is). A raster thumbnail is **1200px wide with a transparent background**, because
+  `.thumb` is inverted in dark mode whatever the file type is: a baked-in light background
+  would turn into a near-black rectangle sitting just off the page colour. Key the background
+  out before saving. Save it as webp, not PNG: with no `widths` asked for, Astro copies the
+  file through untouched, so whatever is committed is what every reader downloads (the same
+  picture was 257 KB as a PNG and 52 KB at webp quality 90).
   **Give every new essay one.** It is the only illustration the piece gets, it is what the reader
   sees first, and it is what the social preview PNG is made from.
 - **The article drawing is not a hero image**, and the difference is what keeps it inside the
   design constraints: it sits in the reading column rather than bleeding full-width, it is drawn
-  line art rather than a photograph, and at 1.9:1 it is about a third of a phone screen tall, so
+  or painted artwork rather than a photograph, and at 1.9:1 it is about a third of a phone screen tall, so
   the first paragraph is still on screen without scrolling. A full-bleed picture, a photograph or
   a taller crop would each cross that line. It is rendered with a bare `<Image>` — no `widths`
   or `sizes`, because Astro cannot rasterise an SVG and asking for three widths just writes the
   same file three times behind a srcset of identical URLs.
-- **New figures are drawn by a script, not by hand.** `node scripts/make-essay-figures.mjs`
-  writes the second essay's thumbnail and its two figures into `src/assets/essays/`, reading the
-  ink and accent from `tokens.css`, so a palette change can be followed by a re-run. It needs the
-  same one-off install as the image script (`npm install --no-save opentype.js
-  @fontsource/source-serif-4 @fontsource/inter`). Labels are converted to vector outlines there,
-  because an `<img>` is its own document and cannot reach the site's self-hosted fonts — SVG
-  `<text>` would fall back to whatever the reader's machine happens to have. The first essay's
-  figures predate this and are still static files drawn in matplotlib elsewhere.
+- **Figures are drawn outside this repository**, in matplotlib, and arrive as finished SVG files;
+  both essays' figures were made that way. Two things make such a file safe to commit. Its text
+  must be **outlines, not `<text>`** (matplotlib's default `svg.fonttype: path`), because an
+  `<img>` is its own document and cannot reach the site's self-hosted fonts, so `<text>` would
+  fall back to whatever the reader's machine happens to have. And its figure patch must be
+  transparent (`savefig(transparent=True)`), or the drawing carries a background rectangle that
+  the dark-mode inversion turns near-black. Check both with `grep -c "<text" file.svg` (expect 0)
+  and by looking for `fill: none; opacity: 0` on the first path.
 - **Social previews.** Platforms reject SVG, so every article with a thumbnail also needs a PNG at
   `public/og/<slug>.png`, which the article page points `og:image` at. Generate them with
   `node scripts/make-article-og.mjs` (it rewrites all of them, and reads the background colour

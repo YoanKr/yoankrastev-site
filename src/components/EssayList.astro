@@ -25,13 +25,14 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 		essays.map((essay) => (
 			<li class:list={['panel', { illustrated: essay.data.thumbnail }]}>
 				{essay.data.thumbnail && (
-					<Image
-						class="thumb"
-						src={essay.data.thumbnail}
-						alt={essay.data.thumbnailAlt ?? ''}
-						widths={[320, 480, 720]}
-						sizes="(min-width: 64em) 22rem, (min-width: 48em) 45vw, 90vw"
-					/>
+					/*
+					  No `widths`/`sizes`, for the same reason as the article page: Astro cannot rasterise
+					  an SVG, so asking for three widths wrote the same drawing three times behind a srcset
+					  of indistinguishable URLs. A thumbnail is therefore one file, prepared at a size that
+					  suits all three placements — a vector scales to any of them on its own, and raster
+					  artwork is saved at 1200px wide, which is 2x the widest it is ever displayed.
+					*/
+					<Image class="thumb" src={essay.data.thumbnail} alt={essay.data.thumbnailAlt ?? ''} />
 				)}
 				<Heading class="title">
 					<a href={essayUrl(essay)}>{essay.data.title}</a>
