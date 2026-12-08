@@ -1,13 +1,12 @@
 ---
 title: The Discomfort of Starting Over in the Left Tail
+subtitle: There are so many things I’ve wanted to do. Yet, I’ve only ever done the things I was fairly certain I could achieve.
 description: I've only ever done what I was fairly sure I could do. On the discomfort of being bad at something new, and why most of us avoid it.
 pubDate: 2026-11-23
 tags: [risk, career, decisions]
 thumbnail: ../../assets/essays/starting-over-in-the-left-tail-thumb.svg
 thumbnailAlt: A bell curve with an arrow looping from a dot in the right tail back to a dot in the left tail.
 ---
-
-*There are so many things I’ve wanted to do. Yet, I’ve only ever done the things I was fairly certain I could achieve.*
 
 In order to be good at something, you must be bad at it first. But that hurts. At least it hurt me when I sat down to write for the first time and my mind went blank. I constantly have all these thoughts and ideas in my head. Yet, when it came to formulating them on paper, nothing happened. I did what I used to do before – planned my time ahead in blocks in an attempt to create a routine that maximises productivity and allows for the pursuit of several goals at once. But creativity cannot be forced or scheduled. What came instead was the urge to quit and avoid the pain of being bad.
 

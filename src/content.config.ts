@@ -9,6 +9,10 @@ const essays = defineCollection({
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
+			// The standfirst: one line under the title saying what the piece is about. It used to
+			// be the first (italic) paragraph of the body, which forced the drawing above it; as a
+			// field it sits in the title block, where the drawing can follow it. Plain text.
+			subtitle: z.string().optional(),
 			// Shown as the one-line excerpt in lists, and as the meta/social description.
 			description: z.string(),
 			pubDate: z.coerce.date(),

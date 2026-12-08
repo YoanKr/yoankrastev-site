@@ -23,7 +23,8 @@ interface Props {
 }
 
 const { essay, next } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, draft, thumbnail, thumbnailAlt } = essay.data;
+const { title, subtitle, description, pubDate, updatedDate, tags, draft, thumbnail, thumbnailAlt } =
+	essay.data;
 // An article with a thumbnail also has a PNG of it for link previews, because social platforms
 // reject SVG. `node scripts/make-article-og.mjs` writes them; articles without one fall back to
 // the site's default preview image.
@@ -67,13 +68,15 @@ const copy = await getPageCopy('essays');
 					}
 					{draft && <span class="draft">&ensp;·&ensp;Draft (hidden in production)</span>}
 				</p>
+				{subtitle && <p class="subtitle">{subtitle}</p>}
 			</header>
 			{
 				thumbnail && (
 					/*
-					  No `widths`/`sizes`. Thumbnails are SVG line art, and Astro cannot rasterise an
-					  SVG: asking for three widths just copies the same 36 KB file three times and
-					  writes a srcset of identical URLs. A vector scales to any size on its own.
+					  No `widths`/`sizes`, the same as on the cards: Astro cannot rasterise an SVG, so
+					  three widths just copy the same drawing three times behind a srcset of
+					  indistinguishable URLs. A thumbnail is one file — a vector scales to any size on
+					  its own, and raster artwork is saved at 1200px, twice the width of this column.
 					  `eager`, because it is the one image above the fold on this page.
 					*/
 					<Image class="thumb" src={thumbnail} alt={thumbnailAlt ?? ''} loading="eager" />
@@ -82,6 +85,7 @@ const copy = await getPageCopy('essays');
 			<div class="prose">
 				<Content />
 			</div>
+			<footer class="end-note" set:html={copy.block('end-note')} />
 		</article>
 
 		{
@@ -112,6 +116,37 @@ const copy = await getPageCopy('essays');
 
 	.draft {
 		color: var(--color-accent);
+	}
+
+	/*
+	  The standfirst, under the byline. It was the first paragraph of the markdown body until
+	  2026-12-08, which forced the drawing above it; as a frontmatter field it sits in the title
+	  block instead, and the drawing follows it the way a newspaper sets a picture under its intro.
+	*/
+	.subtitle {
+		margin-top: 1.25rem;
+		font-style: italic;
+		text-wrap: pretty;
+	}
+
+	/*
+	  The sign-off: a line on the author, in the manner of a magazine's note at the foot of a
+	  piece. Its job is to end the essay — before it, the last paragraph ran straight into
+	  "Read next". No rule above it: a change of voice and some space do the separating, as
+	  everywhere else on this site. The wording is the `## End note` section of essays.md.
+	*/
+	.end-note {
+		margin-top: 3rem;
+		font-size: var(--text-small);
+		font-style: italic;
+		line-height: var(--leading-body);
+		color: var(--color-text-muted);
+		text-wrap: pretty;
+	}
+
+	/* Rendered markdown arrives without the scoping attribute, so this has to be global. */
+	.end-note :global(p + p) {
+		margin-top: 0.75em;
 	}
 
 	/*

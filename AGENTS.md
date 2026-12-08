@@ -78,7 +78,7 @@ src/
   content/pages/            ALL PAGE WORDING, one markdown file per page (see Editing page wording)
     site.md                 Menu labels, 404 page, site-wide description (also RSS)
     home.md                 Homepage statement, section labels, About teaser, signup text
-    essays.md               /essays heading + intro, empty-state line, signup text under every essay
+    essays.md               /essays heading + intro, empty state, the sign-off and signup under every essay
     about.md                About heading, the three row texts, closing signup heading + pitch
     newsletter.md           /newsletter text, plus the signup button label and note used everywhere
   lib/
@@ -158,6 +158,7 @@ goes out in January" is changed once. Only that box's heading and pitch are in `
    ```yaml
    ---
    title: The Title in Title Case
+   subtitle: One line under the title saying what the piece is about. Set in italics.
    description: One sentence. Shown as the excerpt in lists and as the LinkedIn/Instagram preview text.
    pubDate: 2026-10-04
    # updatedDate: 2026-10-18   # optional; shows "Updated …" on the essay
@@ -364,6 +365,14 @@ Reading-first. Whitespace does the structural work.
 - Two exceptions, both in `--color-surface`: the header and footer sit on full-width bands (no border, not sticky), and a few self-contained blocks are **panels** (the global `.panel` class: soft rounded corners `--radius-panel`, padding `--space-panel`, no border, no shadow). Panels are: article cards on the homepage (compact, three in a row on laptops) and on `/essays` (one long card per row, with date, reading time and tags in a left column on wider screens); in both the whole card is the link. Also the newsletter signup on the homepage, under every article and on `/about`. Not boxed (revised 2026-11-17, too many boxes): the homepage About teaser, the `/about` rows, "Read next", everything on `/newsletter` including its button (`boxed={false}`), and the running text of an article. Photos have `--radius-photo` corners.
 - Header: "Home" on the left; Essays, About, Newsletter and the light/dark switch on the right. Keep the switch visually distinct from the text links. The current page's nav link is underlined in the text colour (never the accent). Every header link is at least 44px tall.
 - Bylines: the homepage statement has a byline (`## Byline` in `home.md`), and every article's meta line starts with one (`## Byline` in `essays.md`).
+- An essay opens with its title, the meta line, then the **subtitle** — the standfirst, a frontmatter
+  field set in italics — and then its thumbnail. The drawing sits under the subtitle rather than above
+  it (changed 2026-12-08), so the title block is read in one piece before the picture interrupts.
+- Essays close with a **sign-off**: one muted italic line on the author, the `## End note` section of
+  `essays.md`. It is the same on every essay and its job is to end the piece — without it the last
+  paragraph ran straight into "Read next". No rule above it; space and the change of voice separate
+  them, as everywhere else here. Keep it to a sentence or two, and remember that it dates: it
+  currently mentions the six months Yoan gave himself.
 - Articles end with a "Read next" link (the next older article, or the next newer one for the oldest), then the signup. With a single article it is left out. Footer: LinkedIn, Email, RSS as text links (set in `src/consts.ts`). No icon sets.
 
 ### Layout and widths
@@ -404,6 +413,12 @@ Things that have already cost time here:
 - **`set:html` content is not scoped either.** Markdown rendered into a page arrives without the component's scoping attribute, so scoped rules must use `:global(...)`, for example `.lede :global(p + p)`. Global classes from `global.css` (`.prose`, `.meta`) apply normally, which is why rendered copy usually sits in a `.prose` wrapper.
 - **Media queries and source order.** Scoped styles are emitted in file order and a plain class selector has the same weight as one inside a media query. A `@media (min-width: 40em)` override must come *after* the base rule in the file, or it loses.
 - **The signup box uses a container query, not a media query.** It lays itself out from its own container's width (stacked, button row, or side by side), so it works in both the wide homepage frame and the narrow article column. Don't convert it to `@media`.
+- **A change to `content.config.ts` outlives a dev-server restart.** The parsed entries are cached
+  in `.astro/data-store.json` and `node_modules/.astro/`, and adding a field to the schema does not
+  invalidate them: `astro dev` goes on serving entries in the old shape, so the new field is
+  `undefined` on the page and nothing is logged. `astro build` is unaffected, which is the tell —
+  if the built HTML has the field and the dev server does not, this is why. Clear both and restart:
+  `astro dev stop && rm -rf .astro node_modules/.astro && astro dev --background`.
 - **Section names in page wording files are slugs of the headings.** `## Signup heading` is read as `'signup-heading'`. Renaming a heading in a markdown file breaks the page that reads it, and the build says so.
 - **Internal links end with a slash** (`/essays/`, `/about/`), matching the canonical URLs and the sitemap.
 - **`public/_redirects` is the only thing keeping the old `/articles/...` links alive.** It is a Cloudflare

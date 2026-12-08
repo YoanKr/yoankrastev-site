@@ -30,6 +30,10 @@ The first essays are on their way. [Subscribe to Risk Appetite](/newsletter/) an
 
 By Yoan Krastev
 
+## End note
+
+Yoan Krastev left risk consulting in 2026 and gave himself six months to find out whether writing can pay for itself. He writes Risk Appetite from Bangkok.
+
 ## Read next heading
 
 Read next
