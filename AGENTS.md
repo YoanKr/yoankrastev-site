@@ -416,6 +416,14 @@ Things that have already cost time here:
 - **A page's scoped styles don't reach a child component's root element.** `.newsletter { margin-top: … }` in a page has no effect on `<NewsletterSignup>`'s own `<section class="newsletter">`. Pass a class to the component, which forwards it with `class:list` plus `{...rest}`, or style it inside the component.
 - **`set:html` content is not scoped either.** Markdown rendered into a page arrives without the component's scoping attribute, so scoped rules must use `:global(...)`, for example `.lede :global(p + p)`. Global classes from `global.css` (`.prose`, `.meta`) apply normally, which is why rendered copy usually sits in a `.prose` wrapper.
 - **Media queries and source order.** Scoped styles are emitted in file order and a plain class selector has the same weight as one inside a media query. A `@media (min-width: 40em)` override must come *after* the base rule in the file, or it loses.
+- **`text-wrap: normal` is not a value of `text-wrap`, and is dropped in silence.** `normal` belongs
+  to `white-space`. The greedy wrap is `text-wrap: wrap`. This matters because `global.css` sets
+  `text-wrap: balance` on every `h1, h2, h3`, so an override that uses the wrong keyword leaves the
+  balanced wrap in place and reads as though the rule never applied. The essay title overrides it to
+  `wrap` in `[slug].astro` (added 2026-12-10): balance split "Why Growth Can Feel Like Death" three
+  words and three, which ends the first line past halfway with room to spare and looks wrong ranged
+  left. `pretty` is the other defensible answer, but a browser that does not know that keyword falls
+  back to `balance` — the wrap being corrected.
 - **The signup box uses a container query, not a media query.** It lays itself out from its own container's width (stacked, button row, or side by side), so it works in both the wide homepage frame and the narrow article column. Don't convert it to `@media`.
 - **A change to `content.config.ts` outlives a dev-server restart.** The parsed entries are cached
   in `.astro/data-store.json` and `node_modules/.astro/`, and adding a field to the schema does not

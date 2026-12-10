@@ -120,6 +120,24 @@ const copy = await getPageCopy('essays');
 	}
 
 	/*
+	  The title fills its first line instead of being evened out across two. `h1, h2, h3` in
+	  global.css ask for `text-wrap: balance`, which suits a short or centred heading but not an
+	  article title set ranged left in a narrow column: it broke "Why Growth Can Feel Like Death"
+	  three words and three, ending the first line barely past halfway with room to spare. `wrap`
+	  is the ordinary greedy wrap, so the first line takes as much as fits.
+	  Two things to know before changing this. The keyword is `wrap`, not `normal`: `normal`
+	  belongs to `white-space`, is not a value of `text-wrap`, and is thrown away in silence,
+	  leaving the balanced wrap in place and looking as though the override never applied.
+	  And `text-wrap: pretty` is the other sensible answer — it avoids a one-word last line, at
+	  the cost of a shorter first one ("Why Growth Can Feel / Like Death") — but it is a newer
+	  keyword, and a browser that does not know it falls back to `balance`, which is the wrap
+	  being corrected here.
+	*/
+	.page-header h1 {
+		text-wrap: wrap;
+	}
+
+	/*
 	  The standfirst, under the byline. It was the first paragraph of the markdown body until
 	  2026-12-08, which forced the drawing above it; as a frontmatter field it sits in the title
 	  block instead, and the drawing follows it the way a newspaper sets a picture under its intro.
