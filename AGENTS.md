@@ -322,8 +322,11 @@ site. Full notes in [docs/ugc-page.md](docs/ugc-page.md); the short version:
 - **Three sample videos are live** (2026-12-16): Revolut and Garmin side by side, and the
   Option Samurai walkthrough across the foot of the grid. The everyday-carry pair,
   Victorinox and ROSSM, is parked with `enabled: false` to point the page at finance, tech
-  and apps; their wording, posters and 13.8 MB of MP4 are still in the repo, and everything
-  in `public/` is deployed whether a page links to it or not.
+  and apps. Their wording stays in `ugc.md`, but their videos and posters were deleted:
+  everything in `public/` is deployed whether a page links to it or not, so two invisible
+  cards were sending 13.8 MB out with every build. Bringing one back means re-encoding from
+  the raw footage, not flipping the flag — [docs/ugc-page.md](docs/ugc-page.md) has the
+  frames they used.
 - **The grid is two fixed columns**, one per row on phones, not auto-fit (with four samples
   auto-fit put three on one row and one alone on the next). Keep the number of *vertical*
   clips even. A `landscape: true` sample is the exception: its card spans both columns with

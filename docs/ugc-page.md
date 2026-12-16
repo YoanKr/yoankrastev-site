@@ -136,6 +136,10 @@ no difference to any of the other five, so it is not worth the one it breaks.
    swift -suppress-warnings scripts/ugc-video.swift heal /tmp/vic-base.jpg /tmp/vic-donor.jpg 0.04 0.625 0.95 0.86 src/assets/ugc/victorinox-poster.jpg
    ```
 
+   Those two commands are kept as the worked example, not as something that still runs:
+   `victorinox-v1.mp4` was deleted when that sample was parked, so re-encode the clip from
+   the raw footage first if you ever want this frame back.
+
    The four numbers are the rectangle to replace, as fractions from the top left, and the
    edges are feathered so the seam does not show. **Both frames have to come from the same
    locked-off take**, or the background will not line up — the Victorinox shot is on a tripod
@@ -172,9 +176,11 @@ still looks deliberate. `enabled: false` removes a slot entirely without deletin
   and 1280×720 for a horizontal one.
 - **Target 8 MB per file**, whatever its length — the script works the bitrate out from the
   duration to hold that. The hard ceiling is Cloudflare's per-file limit for Worker static
-  assets, 25 MiB; check their docs if a file is close. The three live samples total 20.4 MB,
-  and the two parked ones another 13.8 MB, which still ship because everything in `public/`
-  is copied into the build whether a page links to it or not.
+  assets, 25 MiB; check their docs if a file is close. The three live samples total 20.4 MB.
+- **Delete a sample's file when you park its card.** Everything in `public/` is copied into
+  the build and deployed whether a page links to it or not, so a parked card with its video
+  left behind is pure weight on every deploy; the Victorinox and ROSSM clips were 13.8 MB of
+  it. Git history keeps them, and the recipes below rebuild them from the raw footage.
 - **Always version the name** (`revolut-v1.mp4`, then `revolut-v2.mp4` after a re-edit).
   Files in `public/` are served under exactly the name you give them, with no content hash,
   so browsers and Cloudflare cache them by URL — reusing a name can keep serving the old cut
@@ -206,7 +212,7 @@ the credential cards.
 across the foot of the grid, with a 16:9 frame instead of a 9:16 one. Since 2026-12-16 that
 is the shape — Revolut and Garmin side by side, the Option Samurai walkthrough under them —
 after the Victorinox and ROSSM everyday-carry samples were parked to point the page at
-finance, tech and apps.
+finance, tech and apps, and their files deleted.
 
 From 48em the wide frame is capped at `54 - 26.5 + 20 = 47.5rem`, which is the page width
 less one grid column plus one video. That lands its edges under the outer edges of the two
@@ -250,8 +256,8 @@ which is a lot of screen for samples nobody has tapped. Give them a row of their
 | Item | Notes |
 |---|---|
 | A fourth sample | Three are live (2026-12-16): Revolut, Garmin, Option Samurai. A fourth vertical one would make the grid 2 + 2 with the wide card under it, which is the shape to aim for; a single extra vertical would leave a card alone on its row. |
-| The parked samples | Victorinox and ROSSM are `enabled: false` in `ugc.ts`, with their wording, their posters and their 13.8 MB of MP4 still in the repo. Deleting the files is the only way to stop them being deployed — git history keeps them either way. |
-| Poster frames | Revolut 2.4s of the clip; Garmin 4.03s; Option Samurai frame 0 of the 4K export at 1440px wide, captioned; Victorinox 2.61s with the subtitle patched from 0.44s; ROSSM 4.31s of the raw `End.MP4` with a `ROSSM Cardholder` caption. Any other frame is one command; see above. |
+| The parked samples | Victorinox and ROSSM are `enabled: false` in `ugc.ts`, wording only: their videos and posters were deleted on 2026-12-16 to stop 13.8 MB deploying for two cards nobody could see. Bringing one back means re-encoding from `~/Movies/UGC/` and remaking its poster — the frames both used are in the poster recipes above. |
+| Poster frames | Revolut 2.4s of the clip; Garmin 4.03s; Option Samurai frame 0 of the 4K export at 1440px wide, captioned. The two parked samples used Victorinox 2.61s with the subtitle patched from 0.44s, and ROSSM 4.31s of the raw `End.MP4` with a `ROSSM Cardholder` caption. Any other frame is one command; see above. |
 | Page length | About 4,100px on a phone with three cards, down from ~4,900 with four. Putting the two vertical cards side by side on phones would save roughly another 600px at the cost of halving each clip. |
 | Preview image | `/ugc/` uses the site's default `og-default.png`. A dedicated 1200×630 is a nice follow-up. |
 | Captions | `.vtt` files per video, if Yoan writes them. |

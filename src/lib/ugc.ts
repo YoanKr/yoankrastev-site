@@ -2,8 +2,6 @@ import type { ImageMetadata } from 'astro';
 import garminPoster from '../assets/ugc/garmin-poster.jpg';
 import optionSamuraiPoster from '../assets/ugc/option-samurai-poster.jpg';
 import revolutPoster from '../assets/ugc/revolut-poster.jpg';
-import rossmPoster from '../assets/ugc/rossm-poster.jpg';
-import victorinoxPoster from '../assets/ugc/victorinox-poster.jpg';
 
 // SETTINGS FOR THE /ugc/ PORTFOLIO PAGE. The words are in src/content/pages/ugc.md;
 // this file holds the addresses, the links and the video slots.
@@ -103,10 +101,16 @@ export const SAMPLES: Sample[] = [
 		landscape: true,
 	},
 	/*
-	  PARKED (2026-12-16), not deleted: everyday-carry samples, off the finance-and-tech
-	  pitch this page now makes. Their wording is still in ugc.md and their files are still
-	  in public/ugc/ and src/assets/ugc/, so switching either back on is this one word.
+	  PARKED (2026-12-16): everyday-carry samples, off the finance-and-tech pitch this page
+	  now makes. Their wording is still in ugc.md, but their videos and poster frames were
+	  deleted with them — everything in public/ is deployed whether a page links to it or
+	  not, and that was 13.8 MB going out with every build for two cards nobody could see.
+
+	  Bringing one back is not just `enabled: true`, then: re-encode the clip from the raw
+	  footage in ~/Movies/UGC/ and remake the poster, both of which are one command each in
+	  docs/ugc-page.md, where the exact frames these two used are written down. Left as they
+	  are, with no `video`, each would show the "Video coming soon" frame.
 	*/
-	{ slug: 'victorinox', video: '/ugc/victorinox-v1.mp4', poster: victorinoxPoster, enabled: false },
-	{ slug: 'rossm', video: '/ugc/rossm-v1.mp4', poster: rossmPoster, enabled: false },
+	{ slug: 'victorinox', enabled: false },
+	{ slug: 'rossm', enabled: false },
 ];
