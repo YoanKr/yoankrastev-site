@@ -319,14 +319,22 @@ site. Full notes in [docs/ugc-page.md](docs/ugc-page.md); the short version:
   `src/lib/ugc.ts` holds only settings: the dedicated UGC email, LinkedIn, the credential
   cards and the video slots. A slot with no video file shows a "coming soon" frame, and
   `enabled: false` parks a card or a sample without deleting its wording.
-- **Four sample videos are live** (2026-12-02); the fifth is parked. They sit two to a row
-  from 48em and one per row on phones, fixed at two columns rather than auto-fitting, which
-  with four put three on one row and one alone on the next. Switching the fifth on makes it
-  2 + 2 + 1, so add a sixth or leave it off.
+- **Three sample videos are live** (2026-12-16): Revolut and Garmin side by side, and the
+  Option Samurai walkthrough across the foot of the grid. The everyday-carry pair,
+  Victorinox and ROSSM, is parked with `enabled: false` to point the page at finance, tech
+  and apps; their wording, posters and 13.8 MB of MP4 are still in the repo, and everything
+  in `public/` is deployed whether a page links to it or not.
+- **The grid is two fixed columns**, one per row on phones, not auto-fit (with four samples
+  auto-fit put three on one row and one alone on the next). Keep the number of *vertical*
+  clips even. A `landscape: true` sample is the exception: its card spans both columns with
+  a 16:9 frame, capped at the width of the two vertical frames above it so the three line
+  up. Two landscape clips would stack full-width and want a row of their own instead.
 - **`scripts/ugc-video.swift` prepares the files**, because ffmpeg is not installed on this
-  Mac and AVFoundation ships with macOS. `encode` scales a 1440x2560, 40-70 MB export down to
-  720x1280 at about 7 MB with the moov atom first; `poster` pulls any frame by timestamp.
-  Built-in `avconvert` is not enough: no bitrate control, and 23 MB for a 37-second clip.
+  Mac and AVFoundation ships with macOS. `encode` scales a 40-70 MB export down to 720x1280,
+  or 1280x720 when the source is landscape, with the moov atom first, at a bitrate worked out
+  from the duration so the file lands near 7 MB whatever its length; `poster` pulls any frame
+  by timestamp, at a width you can pass for a landscape card. Built-in `avconvert` is not
+  enough: no bitrate control, and 23 MB for a 37-second clip.
 - **A poster has to name the product**, so it is worth more than frame 0. Each clip carries a
   burnt-in title for a few seconds, but the spoken subtitles sit over the same frames, so two
   more subcommands exist for the cases where the finished clip has no clean moment: `caption`

@@ -10,8 +10,8 @@
 
   The videos are plain <video controls> elements pointing at files in public/ugc/. That is
   not a third-party embed: same origin, no script, no tracker. `preload="none"` is the
-  important attribute — five videos must not start downloading on someone's mobile data
-  before they have tapped anything.
+  important attribute — nothing must start downloading on someone's mobile data before they
+  have tapped it. That is ~20 MB of samples on this page.
 */
 import { getImage } from 'astro:assets';
 import Photo from '../components/Photo.astro';
@@ -42,15 +42,20 @@ const howIWork = [
   which is what stops a renamed slot from silently rendering an empty card.
 
   The poster has to be a URL string, so it goes through getImage() rather than <Image>.
+  A landscape card is shown about twice as wide as a vertical one, so its poster is asked
+  for at twice the width; 720 on that frame arrives visibly soft.
 */
 const samples = await Promise.all(
 	SAMPLES.filter((sample) => sample.enabled !== false).map(async (sample) => ({
 		slug: sample.slug,
 		video: sample.video,
+		landscape: sample.landscape === true,
 		title: copy.inline(`${sample.slug}-title`),
 		titleText: copy.text(`${sample.slug}-title`),
 		description: copy.inline(`${sample.slug}-description`),
-		posterUrl: sample.poster ? (await getImage({ src: sample.poster, width: 720 })).src : undefined,
+		posterUrl: sample.poster
+			? (await getImage({ src: sample.poster, width: sample.landscape ? 1440 : 720 })).src
+			: undefined,
 	})),
 );
 ---
@@ -93,7 +98,7 @@ const samples = await Promise.all(
 			<ul class="samples">
 				{
 					samples.map((sample) => (
-						<li class="panel sample">
+						<li class:list={['panel', 'sample', { 'sample--wide': sample.landscape }]}>
 							{sample.video ? (
 								/*
 								  No autoplay, no loop, no muted: the reader decides. preload="none"
@@ -105,8 +110,8 @@ const samples = await Promise.all(
 									playsinline
 									preload="none"
 									poster={sample.posterUrl}
-									width="720"
-									height="1280"
+									width={sample.landscape ? 1280 : 720}
+									height={sample.landscape ? 720 : 1280}
 									aria-label={sample.titleText}
 								>
 									<source src={sample.video} type="video/mp4" />
@@ -324,6 +329,18 @@ const samples = await Promise.all(
 		background: var(--color-placeholder);
 		object-fit: cover;
 	}
+	/*
+	  The horizontal sample, across the foot of the grid rather than in a column of its own.
+	  In a vertical card's 16rem frame a 16:9 clip would be 256x144, a stamp next to two
+	  phone-shaped ones; given the full width it reads as the different format it is.
+	*/
+	.sample--wide {
+		grid-column: 1 / -1;
+	}
+	.sample--wide .sample__video {
+		max-width: 100%;
+		aspect-ratio: 16 / 9;
+	}
 	.sample__video--empty {
 		display: flex;
 		align-items: center;
@@ -431,6 +448,15 @@ const samples = await Promise.all(
 		/* Room to grow once each card has half the row rather than a third. */
 		.sample__video {
 			max-width: 20rem;
+		}
+		/*
+		  As wide as the two frames above it, outer edge to outer edge, so the three read as
+		  one block rather than a grid with something else under it. That span is the page
+		  width, less one grid column, plus one video: 54 - 26.5 + 20 = 47.5rem. It is
+		  written out so that changing .ugc's width or the 20rem above carries through.
+		*/
+		.sample--wide .sample__video {
+			max-width: calc(54rem - (54rem - 1rem) / 2 + 20rem);
 		}
 		.row {
 			display: grid;

@@ -31,7 +31,7 @@ That file is inert under `astro dev`, so those two can only be tested on the dep
 | What | Where |
 |---|---|
 | Every word on the page | [`src/content/pages/ugc.md`](../src/content/pages/ugc.md) |
-| Email, LinkedIn, the credential cards, the five video slots | [`src/lib/ugc.ts`](../src/lib/ugc.ts) |
+| Email, LinkedIn, the credential cards, the video slots | [`src/lib/ugc.ts`](../src/lib/ugc.ts) |
 | The page | `src/pages/ugc.astro` |
 | The shell (no header, no footer) | `src/layouts/UgcLayout.astro` |
 | Video files | `public/ugc/` |
@@ -63,17 +63,25 @@ no difference to any of the other five, so it is not worth the one it breaks.
 
 ## Adding or swapping a sample video
 
-1. **Re-encode it.** A finished export is 1440×2560 and 40–70 MB, which is both over
-   Cloudflare's 25 MiB per-file limit and far more than the page needs:
+1. **Re-encode it.** A finished export is 1440×2560 (or 3840×2160 for a horizontal one) and
+   40–70 MB, which is both over Cloudflare's 25 MiB per-file limit and far more than the page
+   needs:
 
    ```bash
    swift -suppress-warnings scripts/ugc-video.swift encode "~/Movies/UGC/.../UGC - Revolut.mp4" public/ugc/revolut-v1.mp4
    ```
 
-   That scales to 720×1280, re-encodes H.264 + AAC at a bitrate that lands a 30–40s clip
-   around 7 MB, and puts the moov atom first so playback starts before the download
-   finishes. It prints the result and warns if the file came out over 8 MB; the knobs are
-   in the `CONFIG` block at the top of the script.
+   That scales to **720×1280 for a portrait source and 1280×720 for a landscape one** — it
+   reads the shape off the source, so neither comes out letterboxed — re-encodes H.264 + AAC,
+   and puts the moov atom first so playback starts before the download finishes. Pass
+   `1280x720` as a fourth argument to force a frame.
+
+   **The bitrate comes from the duration, not a fixed number**, because the budget is a file
+   size: it aims at `CONFIG.targetMB` (7 MB) and is capped at `CONFIG.maxVideoBitrate`
+   (1.6 Mbps, where the first four samples were encoded). A 35s clip therefore lands at the
+   cap and a 48s one around 1.1 Mbps — the flat 1.6 Mbps this replaced made that same
+   48-second Option Samurai cut a 10 MB file. The script prints the size and warns if it
+   came out over 8 MB anyway; both knobs are in `CONFIG` at the top.
 
    **It needs nothing installed.** ffmpeg is not on this Mac, and AVFoundation, which the
    script uses, ships with macOS. `-suppress-warnings` only hides deprecation notices from
@@ -134,6 +142,16 @@ no difference to any of the other five, so it is not worth the one it breaks.
    from 0.0s to about 5.0s, which is why 0.44s can stand in for 2.61s. Zoom into the patch
    afterwards and check the veining runs through it.
 
+   **A landscape poster takes two extra numbers**, because the card is shown about twice as
+   wide as a vertical one. Ask for a wider frame (the last argument), and set a smaller
+   caption, which is a fraction of the width — the default 0.105 suits a 9:16 still shown
+   320px wide, and on a 16:9 one it draws letters twice the size of every other card's:
+
+   ```bash
+   swift -suppress-warnings scripts/ugc-video.swift poster "$HOME/Movies/Edits/Exports/UGC_OptionSamurai_YoanKrastev.mp4" 0 /tmp/os-base.jpg 1440
+   swift -suppress-warnings scripts/ugc-video.swift caption /tmp/os-base.jpg "Option Samurai" 0.80 src/assets/ugc/option-samurai-poster.jpg 0.055
+   ```
+
 3. **Point the slot at both**, in `src/lib/ugc.ts`:
 
    ```ts
@@ -142,15 +160,21 @@ no difference to any of the other five, so it is not worth the one it breaks.
    { slug: 'revolut', video: '/ugc/revolut-v1.mp4', poster: revolutPoster },
    ```
 
+   A horizontal clip adds `landscape: true`, which is what moves its card across the foot of
+   the grid and swaps the frame to 16:9.
+
 A slot with no `video` shows a clean "Video coming soon" frame, so a half-finished page
 still looks deliberate. `enabled: false` removes a slot entirely without deleting it.
 
 ### Rules for the files
 
-- **MP4, H.264 video, AAC audio, 9:16 portrait, 720×1280, 30 fps, `+faststart`.**
-- **Target 8 MB per file.** The hard ceiling is Cloudflare's per-file limit for Worker
-  static assets, 25 MiB; check their docs if a file is close. Five videos should total
-  roughly 30–40 MB.
+- **MP4, H.264 video, AAC audio, `+faststart`, 30 fps**, at 720×1280 for a vertical clip
+  and 1280×720 for a horizontal one.
+- **Target 8 MB per file**, whatever its length — the script works the bitrate out from the
+  duration to hold that. The hard ceiling is Cloudflare's per-file limit for Worker static
+  assets, 25 MiB; check their docs if a file is close. The three live samples total 20.4 MB,
+  and the two parked ones another 13.8 MB, which still ship because everything in `public/`
+  is copied into the build whether a page links to it or not.
 - **Always version the name** (`revolut-v1.mp4`, then `revolut-v2.mp4` after a re-edit).
   Files in `public/` are served under exactly the name you give them, with no content hash,
   so browsers and Cloudflare cache them by URL — reusing a name can keep serving the old cut
@@ -170,10 +194,30 @@ Renaming a sample slot means changing it in both places: `slug: 'tech'` in `ugc.
 Employers are described, never named, by Yoan's decision. The two descriptions plus the
 LinkedIn link are what identify them, so they should match what his LinkedIn says.
 
+## The shape of the samples grid
+
 The samples sit **two to a row** from tablet width up and one per row on phones. That is
 fixed at two columns rather than auto-fitting, because with four samples auto-fit put three
-on the first row and left one alone on the second. Four wants 2×2; six would want 2×3; five
-is the awkward number, which is why the parked fifth slot needs a sixth or a rethink.
+on the first row and left one alone on the second. An even number of vertical clips is what
+the grid wants; an odd one leaves a half-width card alone on the last row, the same trap as
+the credential cards.
+
+**A `landscape: true` clip is the exception**: its card takes `grid-column: 1 / -1` and runs
+across the foot of the grid, with a 16:9 frame instead of a 9:16 one. Since 2026-12-16 that
+is the shape — Revolut and Garmin side by side, the Option Samurai walkthrough under them —
+after the Victorinox and ROSSM everyday-carry samples were parked to point the page at
+finance, tech and apps.
+
+From 48em the wide frame is capped at `54 - 26.5 + 20 = 47.5rem`, which is the page width
+less one grid column plus one video. That lands its edges under the outer edges of the two
+vertical frames, so the three read as one block: measured at 1440px the vertical frames run
+333→1093 and the wide one 333→1093. Below about 51rem of page width the panel's own padding
+is the tighter constraint on all three frames alike, so they still line up; in the narrow
+band between the two the wide one can sit up to ~6px proud on each side, which is not worth
+special-casing. On phones it simply fills the card.
+
+**Two landscape clips would be wrong as-is.** They would stack, each as wide as the page,
+which is a lot of screen for samples nobody has tapped. Give them a row of their own instead.
 
 ## Why it is built this way
 
@@ -205,10 +249,10 @@ is the awkward number, which is why the parked fifth slot needs a sixth or a ret
 
 | Item | Notes |
 |---|---|
-| The fifth video | Four are live (2026-12-02). The fifth slot, `tech`, is parked with `enabled: false`. Switching it on makes the grid 2 + 2 + 1, so add the file at the same time — or add a sixth and keep it even. |
-| Poster frames | Revolut 2.4s of the clip; Garmin 4.03s; Victorinox 2.61s with the subtitle patched from 0.44s; ROSSM 4.31s of the raw `End.MP4` with a `ROSSM Cardholder` caption. Any other frame is one command; see above. |
-| Page length | About 4,900px on a phone, with the four sample cards one per row. Two-up on phones would save roughly 1,400px at the cost of halving each clip. |
-| The "Tech / app sample" slot | A placeholder. The NordVPN video was not made, so this is whichever product replaces it. |
+| A fourth sample | Three are live (2026-12-16): Revolut, Garmin, Option Samurai. A fourth vertical one would make the grid 2 + 2 with the wide card under it, which is the shape to aim for; a single extra vertical would leave a card alone on its row. |
+| The parked samples | Victorinox and ROSSM are `enabled: false` in `ugc.ts`, with their wording, their posters and their 13.8 MB of MP4 still in the repo. Deleting the files is the only way to stop them being deployed — git history keeps them either way. |
+| Poster frames | Revolut 2.4s of the clip; Garmin 4.03s; Option Samurai frame 0 of the 4K export at 1440px wide, captioned; Victorinox 2.61s with the subtitle patched from 0.44s; ROSSM 4.31s of the raw `End.MP4` with a `ROSSM Cardholder` caption. Any other frame is one command; see above. |
+| Page length | About 4,100px on a phone with three cards, down from ~4,900 with four. Putting the two vertical cards side by side on phones would save roughly another 600px at the cost of halving each clip. |
 | Preview image | `/ugc/` uses the site's default `og-default.png`. A dedicated 1200×630 is a nice follow-up. |
 | Captions | `.vtt` files per video, if Yoan writes them. |
 | Moving to R2 | If the repo gets heavy, move the files to a Cloudflare R2 bucket on `media.yoankrastev.com` and change only the `video` values in `ugc.ts` to full URLs. Not worth doing before it hurts. |

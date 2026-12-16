@@ -20,6 +20,10 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# half-written copies left behind when a sandboxed process writes a file in place
+# (one of these, a 6.8 MB duplicate of a sample video, nearly went into git history)
+*.sb-*
+
 # jetbrains setting folder
 .idea/
 

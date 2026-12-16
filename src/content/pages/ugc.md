@@ -6,9 +6,11 @@
 # they tell the site where each piece of text goes and are never shown on the page.
 # Markdown works as usual: **bold**, *italic*, [link text](/essays/).
 #
-# The five sample slots are named after their product (Revolut, Tech, Garmin, Victorinox,
-# Rossm). Each needs a "## <Name> title" and a "## <Name> description". The matching
-# video file is set in src/lib/ugc.ts; a slot with no file shows "Video coming soon".
+# Each sample slot is named after its product (Revolut, Garmin, Option Samurai, and the
+# two parked ones, Victorinox and Rossm). Each needs a "## <Name> title" and a
+# "## <Name> description". Which slots show, in what order, and which file each one plays
+# is the SAMPLES list in src/lib/ugc.ts; a slot with no file shows "Video coming soon",
+# and `enabled: false` parks one without deleting the wording here.
 #
 # The six credential cards sit two to a row: the roles, then the degrees, then the BSc and
 # the CFA. Which of them show, and in what order, is the BACKGROUND list in src/lib/ugc.ts,
@@ -123,14 +125,6 @@ Revolut: travel money & eSIM
 
 Simple setup, and how it works abroad.
 
-## Tech title
-
-Tech / app sample
-
-## Tech description
-
-Coming soon.
-
 ## Garmin title
 
 Garmin Forerunner 170: marathon training
@@ -138,6 +132,14 @@ Garmin Forerunner 170: marathon training
 ## Garmin description
 
 Training insights that help me improve.
+
+## Option Samurai title
+
+Option Samurai: options screener
+
+## Option Samurai description
+
+A walkthrough of the app, filmed horizontal.
 
 ## Victorinox title
 

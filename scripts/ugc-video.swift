@@ -1,8 +1,8 @@
 // Prepares a UGC sample video and its poster frame for /ugc/.
 //
-//   swift scripts/ugc-video.swift encode "<source.mp4>" public/ugc/<slug>-v1.mp4
-//   swift scripts/ugc-video.swift poster public/ugc/<slug>-v1.mp4 <seconds> src/assets/ugc/<slug>-poster.jpg
-//   swift scripts/ugc-video.swift caption src/assets/ugc/<slug>-poster.jpg "Product name" <y> <out.jpg>
+//   swift scripts/ugc-video.swift encode "<source.mp4>" public/ugc/<slug>-v1.mp4 [<width>x<height>]
+//   swift scripts/ugc-video.swift poster <video-or-source.mp4> <seconds> src/assets/ugc/<slug>-poster.jpg [width]
+//   swift scripts/ugc-video.swift caption src/assets/ugc/<slug>-poster.jpg "Product name" <y> <out.jpg> [size]
 //   swift scripts/ugc-video.swift heal <base.jpg> <donor.jpg> <x0> <y0> <x1> <y1> <out.jpg>
 //
 // A poster is a separate image file, so it can be any frame of the clip, a frame of the raw
@@ -12,9 +12,17 @@
 //
 // Why this exists rather than the ffmpeg one-liners: ffmpeg is not installed on this Mac,
 // and this needs nothing installed — AVFoundation ships with macOS. It does the same job:
-// scales to 720x1280 keeping the aspect ratio, re-encodes H.264 + AAC at a bitrate that
-// lands a 30-40s clip around 7 MB, and writes the moov atom first so playback can start
+// scales the picture keeping its aspect ratio, re-encodes H.264 + AAC at a bitrate chosen to
+// land the file near CONFIG.targetMB, and writes the moov atom first so playback can start
 // before the file has finished downloading (ffmpeg's +faststart).
+//
+// The output frame follows the source: a portrait clip is encoded 720x1280 and a landscape one
+// 1280x720, so neither comes out letterboxed. Pass <width>x<height> to override that. Anything
+// the frame does not fill is centred and left black, which is what a mismatch looks like.
+//
+// The bitrate is worked out from the duration rather than fixed, because the budget is a file
+// size, not a quality: a 48-second clip at the old flat 1.6 Mbps came to 10 MB. Short clips are
+// capped at CONFIG.maxVideoBitrate, which is where the first four samples were encoded.
 //
 // A straight `avconvert -p Preset1280x720` is simpler but has no bitrate control and
 // produced 23 MB for a 37s clip, three times the budget. Hence the explicit settings.
@@ -27,8 +35,10 @@ import CoreImage
 import Foundation
 
 enum CONFIG {
-    static let width = 720, height = 1280     // 9:16, matches the frame on the page
-    static let videoBitrate = 1_600_000       // ~7 MB for 35s; keep files under 8 MB
+    static let portrait = (width: 720, height: 1280)    // 9:16, the vertical card on the page
+    static let landscape = (width: 1280, height: 720)   // 16:9, the wide card under it
+    static let targetMB = 7.0                 // aim here; a file on the page must stay under 8 MB
+    static let maxVideoBitrate = 1_600_000    // the ceiling for a short clip, not a target
     static let audioBitrate = 96_000
     static let posterWidth = 720.0
     static let posterQuality = 0.72
@@ -51,9 +61,9 @@ let args = CommandLine.arguments
 guard args.count >= 4 else {
     fail("""
     usage:
-      swift scripts/ugc-video.swift encode <source> <out.mp4>
-      swift scripts/ugc-video.swift poster <video.mp4> <seconds> <out.jpg>
-      swift scripts/ugc-video.swift caption <in.jpg> "<text>" <y 0-1> <out.jpg>
+      swift scripts/ugc-video.swift encode <source> <out.mp4> [<width>x<height>]
+      swift scripts/ugc-video.swift poster <video.mp4> <seconds> <out.jpg> [width]
+      swift scripts/ugc-video.swift caption <in.jpg> "<text>" <y 0-1> <out.jpg> [size, fraction of width]
       swift scripts/ugc-video.swift heal <base.jpg> <donor.jpg> <x0> <y0> <x1> <y1> <out.jpg>
     """)
 }
@@ -62,12 +72,15 @@ guard args.count >= 4 else {
 
 if args[1] == "poster" {
     guard args.count >= 5, let seconds = Double(args[3]) else { fail("poster needs <video> <seconds> <out.jpg>") }
+    // A landscape frame shown nearly twice as wide as a vertical one needs more than 720px to
+    // stay sharp, so the width is an argument. It is a maximum: the frame keeps its own shape.
+    let posterWidth = args.count >= 6 ? (Double(args[5]) ?? CONFIG.posterWidth) : CONFIG.posterWidth
     let asset = AVURLAsset(url: URL(fileURLWithPath: args[2]))
     let gen = AVAssetImageGenerator(asset: asset)
     gen.appliesPreferredTrackTransform = true   // upright whatever the camera recorded
     gen.requestedTimeToleranceBefore = .zero    // exactly the frame asked for, not the
     gen.requestedTimeToleranceAfter = .zero     // nearest keyframe
-    gen.maximumSize = CGSize(width: CONFIG.posterWidth, height: CONFIG.posterWidth * 4)
+    gen.maximumSize = CGSize(width: posterWidth, height: posterWidth * 4)
     do {
         let cg = try gen.copyCGImage(at: CMTime(seconds: seconds, preferredTimescale: 600), actualTime: nil)
         let rep = NSBitmapImageRep(cgImage: cg)
@@ -155,17 +168,22 @@ if args[1] == "heal" {
 // the image height: 0.08 is the top of the frame, 0.5 the middle, 0.85 near the bottom. Put a
 // line break in the text with \n. Pick a y over an empty part of the picture, not over the
 // product, and check it against the other cards before committing it.
+//
+// `size` is a fraction of the image width, and a landscape frame needs a smaller one than the
+// default. CONFIG.captionSize suits a 9:16 poster shown about 320px wide; the same fraction of a
+// 16:9 poster shown twice as wide draws letters twice the size of every other card's.
 
 if args[1] == "caption" {
     guard args.count >= 6, let y = Double(args[4]) else {
         fail("caption needs <in.jpg> \"<text>\" <y 0-1> <out.jpg>")
     }
+    let captionSize = args.count >= 7 ? (Double(args[6]) ?? CONFIG.captionSize) : CONFIG.captionSize
     guard let src = NSImage(contentsOfFile: args[2]),
           let cg = src.cgImage(forProposedRect: nil, context: nil, hints: nil)
     else { fail("could not read \(args[2])") }
 
     let W = CGFloat(cg.width), H = CGFloat(cg.height)
-    let size = W * CONFIG.captionSize
+    let size = W * captionSize
     let font = NSFont(name: CONFIG.captionFont, size: size)
         ?? NSFont(name: CONFIG.captionFallback, size: size)
         ?? NSFont.systemFont(ofSize: size, weight: .black)
@@ -220,11 +238,23 @@ let asset = AVURLAsset(url: input)
 guard let vTrack = asset.tracks(withMediaType: .video).first else { fail("no video track in \(args[2])") }
 let aTrack = asset.tracks(withMediaType: .audio).first
 
-let W = CONFIG.width, H = CONFIG.height
 // sourceImage arrives already through the track's preferredTransform, so rotated phone
 // footage is upright here and the aspect maths is on what you actually see.
 let shown = vTrack.naturalSize.applying(vTrack.preferredTransform)
 let sw = abs(shown.width), sh = abs(shown.height)
+
+// The frame to encode into: the argument if one was given, otherwise the source's own shape.
+let (W, H): (Int, Int) = {
+    guard args.count >= 5 else { return sw > sh ? CONFIG.landscape : CONFIG.portrait }
+    let parts = args[4].lowercased().split(separator: "x").compactMap { Int($0) }
+    guard parts.count == 2, parts[0] > 0, parts[1] > 0 else { fail("size must be <width>x<height>, e.g. 1280x720") }
+    return (parts[0], parts[1])
+}()
+
+// Bitrate from the duration, so the file lands near CONFIG.targetMB however long the clip is.
+let seconds = max(asset.duration.seconds, 1)
+let videoBitrate = min(CONFIG.maxVideoBitrate,
+                       Int(CONFIG.targetMB * 1_048_576 * 8 / seconds) - CONFIG.audioBitrate)
 let scale = min(CGFloat(W) / sw, CGFloat(H) / sh)
 let dx = (CGFloat(W) - sw * scale) / 2, dy = (CGFloat(H) - sh * scale) / 2
 
@@ -260,7 +290,7 @@ do {
         AVVideoCodecKey: AVVideoCodecType.h264,   // not HEVC: H.264 plays everywhere,
         AVVideoWidthKey: W, AVVideoHeightKey: H,  // in-app browsers included
         AVVideoCompressionPropertiesKey: [
-            AVVideoAverageBitRateKey: CONFIG.videoBitrate,
+            AVVideoAverageBitRateKey: videoBitrate,
             AVVideoProfileLevelKey: AVVideoProfileLevelH264MainAutoLevel,
             AVVideoMaxKeyFrameIntervalKey: 60,
             AVVideoAllowFrameReorderingKey: true,
@@ -309,8 +339,8 @@ do {
     }
     let bytes = (try? FileManager.default.attributesOfItem(atPath: output.path)[.size] as? Int) ?? 0
     let mb = Double(bytes ?? 0) / 1_048_576
-    print(String(format: "%@  %dx%d  %.1f MB", args[3], W, H, mb))
-    if mb > 8 { print("  over the 8 MB budget — lower CONFIG.videoBitrate and run it again") }
+    print(String(format: "%@  %dx%d  %.0fs  %.0f kbps  %.1f MB", args[3], W, H, seconds, Double(videoBitrate) / 1000, mb))
+    if mb > 8 { print("  over the 8 MB budget — lower CONFIG.targetMB and run it again") }
 } catch {
     fail("encode failed: \(error.localizedDescription)")
 }

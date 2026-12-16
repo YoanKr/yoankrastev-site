@@ -1,11 +1,12 @@
 import type { ImageMetadata } from 'astro';
 import garminPoster from '../assets/ugc/garmin-poster.jpg';
+import optionSamuraiPoster from '../assets/ugc/option-samurai-poster.jpg';
 import revolutPoster from '../assets/ugc/revolut-poster.jpg';
 import rossmPoster from '../assets/ugc/rossm-poster.jpg';
 import victorinoxPoster from '../assets/ugc/victorinox-poster.jpg';
 
 // SETTINGS FOR THE /ugc/ PORTFOLIO PAGE. The words are in src/content/pages/ugc.md;
-// this file holds the addresses, the links and the five video slots.
+// this file holds the addresses, the links and the video slots.
 //
 // The page is UNLISTED on purpose: nothing on the site links to it, it is not in the
 // sitemap, and it tells search engines not to index it. It is a link to send to brands,
@@ -64,25 +65,48 @@ export type Sample = {
 	 * then set `poster: revolutPoster` below.
 	 */
 	poster?: ImageMetadata;
+	/**
+	 * true for a 16:9 clip. The card then runs the full width of the grid, under the vertical
+	 * ones, with a 16:9 frame instead of a 9:16 one. Vertical is the default because that is
+	 * what a brand asks for; a landscape sample is there to show the format exists.
+	 *
+	 * Two of these would sit one above the other, each as wide as the page — a lot of screen
+	 * for samples nobody has tapped yet. If a second one is ever added, give them a row of
+	 * their own, side by side.
+	 */
+	landscape?: boolean;
 	/** false hides the sample without deleting it, like the buttons in links.ts. */
 	enabled?: boolean;
 };
 
 /*
-  THE FIVE SAMPLES, in the order they appear on the page. Move a block up or down to
-  reorder. See docs/ugc-page.md for how to export a video at the right size and make
-  its poster frame — a heavy file is the one thing that will lose a brand's attention.
+  THE SAMPLES, in the order they appear on the page. Move a block up or down to reorder.
+  See docs/ugc-page.md for how to export a video at the right size and make its poster
+  frame — a heavy file is the one thing that will lose a brand's attention.
+
+  Two vertical clips side by side, then the horizontal one across the foot of the grid
+  (2026-12-16). The page is pitched at finance, tech and app brands, so it shows the two
+  samples in those categories and the walkthrough, and nothing else. Everything below is
+  a shape that works: two verticals and one landscape, or four verticals, or six. An odd
+  number of verticals is the one to avoid — it leaves a half-width card alone on the last
+  row, the same trap as the credential cards above.
 */
 export const SAMPLES: Sample[] = [
 	{ slug: 'revolut', video: '/ugc/revolut-v1.mp4', poster: revolutPoster },
 	{ slug: 'garmin', video: '/ugc/garmin-v1.mp4', poster: garminPoster },
-	{ slug: 'victorinox', video: '/ugc/victorinox-v1.mp4', poster: victorinoxPoster },
-	{ slug: 'rossm', video: '/ugc/rossm-v1.mp4', poster: rossmPoster },
+	/* The one horizontal sample, so a brand can see the format rather than take the word
+	   of the "Format" line further down the page. */
+	{
+		slug: 'option-samurai',
+		video: '/ugc/option-samurai-v1.mp4',
+		poster: optionSamuraiPoster,
+		landscape: true,
+	},
 	/*
-	  OFF until the fifth video exists. Switching it on with no `video` set shows a
-	  "coming soon" frame, which is fine but makes the grid 2 + 2 + 1 — so switch it on
-	  at the same time as adding the file. Its wording is "## Tech title" and
-	  "## Tech description" in ugc.md; rename both if the product changes.
+	  PARKED (2026-12-16), not deleted: everyday-carry samples, off the finance-and-tech
+	  pitch this page now makes. Their wording is still in ugc.md and their files are still
+	  in public/ugc/ and src/assets/ugc/, so switching either back on is this one word.
 	*/
-	{ slug: 'tech', enabled: false },
+	{ slug: 'victorinox', video: '/ugc/victorinox-v1.mp4', poster: victorinoxPoster, enabled: false },
+	{ slug: 'rossm', video: '/ugc/rossm-v1.mp4', poster: rossmPoster, enabled: false },
 ];
