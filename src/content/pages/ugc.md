@@ -39,7 +39,7 @@ UGC creator for finance, tech, travel & fitness brands
 
 ## Tagline
 
-Clear, honest videos from someone who actually uses the product.
+Honest videos, clearly scripted, ending on your call to action.
 
 ## Button label
 
